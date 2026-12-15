@@ -1,8 +1,8 @@
 {
-  "id": "./index.html?app=om-nettwear-v3",
-  "name": "OM Nettwear LLP",
-  "short_name": "OM Nettwear",
-  "start_url": "./index.html?app=om-nettwear-v3",
+  "id": "./index.html?app=nettwear-att-v4",
+  "name": "Nettwear Attendance",
+  "short_name": "Nettwear Attendance",
+  "start_url": "./index.html?app=nettwear-att-v4",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
