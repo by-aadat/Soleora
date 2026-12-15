@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d4a37">
+<title>OM Nettwear LLP · Attendance</title>
+<link id="favIcon" rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+  --ink:#1f2d27; --mute:#66756d; --line:#e5e7eb;
+  --g1:#1d4a37; --g2:#2f7a57; --accent:#3d9a6d; --gold:#e3b43c;
+  --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8; --Skip:#eceff1;
+  --shadow:0 2px 10px rgba(0,0,0,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--ink);min-height:100vh;background:#ffffff;
+}
+
+/* ---------- sidebar ---------- */
+aside{
+  width:248px;position:fixed;top:0;bottom:0;left:0;z-index:30;padding:18px 12px;overflow:auto;color:var(--ink);
+  background:#ffffff;border-right:1px solid var(--line);transition:transform .2s ease;display:flex;flex-direction:column;
+}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,20,.25);z-index:28}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.iconbox{position:relative;display:inline-flex;flex:none}
+.appbadge{
+  position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;
+  border-radius:99px;background:#ef4444;color:#ffffff;font-size:10.5px;font-weight:700;
+  display:none;align-items:center;justify-content:center;border:2px solid #ffffff;
+  box-shadow:0 2px 6px rgba(239,68,68,.45);line-height:1;pointer-events:none;
+}
+.appbadge.show{display:inline-flex}
+.navbadge{
+  float:right;min-width:20px;height:20px;padding:0 6px;border-radius:99px;
+  background:#ef4444;color:#ffffff;font-size:11px;font-weight:700;
+  display:none;align-items:center;justify-content:center;line-height:1;
+}
+.navbadge.show{display:inline-flex}
+.logo{width:40px;height:40px;border-radius:10px;background:#fff;padding:2px;border:1px solid var(--line);flex:none;object-fit:contain}
+.brand b{font-size:16px;display:block;line-height:1.2;color:var(--ink)}
+.brand small{color:var(--mute);font-size:11.5px}
+.sep{font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);margin:14px 10px 6px}
+.nav{
+  display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;color:#374151;
+  padding:9.5px 12px;border-radius:8px;font:500 13.5px inherit;cursor:pointer;margin-bottom:3px;
+}
+.nav:hover{background:#f3f4f6;color:var(--ink)}
+.nav.active{background:#f1f5f9;color:var(--g1);font-weight:600;border-left-color:var(--g2)}
+.nav.owner-nav{color:#1d4a37}
+.sidefoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.ownerbtn{
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8fafc;
+  color:var(--ink);font:600 13px inherit;cursor:pointer;
+}
+.ownerbtn:hover{background:#f1f5f9}
+.ownerbtn.unlocked{background:#ecfdf5;border-color:#86efac;color:#14532d}
+
+/* ---------- layout ---------- */
+.wrap{margin-left:248px;min-height:100vh;background:#ffffff}
+.top{display:none;position:sticky;top:0;z-index:25;background:#ffffff;color:var(--ink);border-bottom:1px solid var(--line);padding:10px 14px;align-items:center;gap:10px;font-weight:600}
+.top button{background:none;border:0;padding:4px;margin:0;color:var(--ink);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.topdate{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--mute);background:#f8fafc;border:1px solid var(--line);padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.hero{padding:20px 28px 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.herotitle{display:flex;align-items:center;gap:12px}
+.herologo{width:44px;height:44px;border-radius:12px;background:#fff;padding:2px;border:1px solid var(--line);object-fit:contain}
+.hero h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.4px;color:var(--g1)}
+.hero h1 span{color:var(--g2)}
+.datepill{background:#f8fafc;border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.syncdot{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
+.syncdot.busy{background:#f59e0b;animation:blink .7s ease-in-out infinite alternate}
+@keyframes blink{from{opacity:.35}to{opacity:1}}
+main{padding:14px 28px 36px;max-width:1100px}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px}
+.ownerchip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- cards & controls ---------- */
+.card{
+  background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.card h3{margin:0 0 10px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.card h3::before{content:"";width:3.5px;height:14px;border-radius:4px;background:var(--g2)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-bottom:4px}
+input,select{
+  width:100%;font:400 14px inherit;padding:9px 11px;border:1.5px solid #d1d5db;border-radius:9px;background:#fff;color:var(--ink);min-width:0;
+}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+input:disabled{background:#f3f4f6;color:#9ca3af;cursor:not-allowed}
+
+/* ---------- dd/mm/yyyy date box ---------- */
+.datewrap{position:relative;display:flex;align-items:center}
+.datewrap input[type=text]{padding-right:44px;letter-spacing:.2px}
+.calbtn{
+  position:absolute;right:4px;top:50%;transform:translateY(-50%);
+  width:34px;height:32px;border-radius:7px;display:grid;place-items:center;
+  color:var(--g2);background:#f1f5f9;overflow:hidden;cursor:pointer;
+}
+.calbtn:active{background:#e2e8f0}
+.calbtn input[type=date]{
+  position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;
+}
+
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+button.primary{background:var(--g2);color:#fff;border:0;padding:9.5px 20px;border-radius:9px;font:600 13.5px inherit;cursor:pointer}
+button.primary:hover{background:var(--g1)}
+button.primary:disabled{opacity:.55;cursor:not-allowed}
+button.skipbtn{background:#f1f5f9;color:#475569;border:1.5px solid #cbd5e1;padding:8.5px 16px;border-radius:9px;font:600 13.5px inherit;cursor:pointer}
+button.skipbtn:hover{background:#e2e8f0;color:#1e293b}
+button.danger{background:#fef2f2;color:#b91c1c;border:1.5px solid #fecaca;padding:7px 12px;border-radius:8px;font:600 12.5px inherit;cursor:pointer}
+button.danger:hover{background:#fee2e2}
+button.ghost{background:#f8fafc;color:var(--ink);border:1px solid var(--line);padding:7px 12px;border-radius:8px;font:500 12.5px inherit;cursor:pointer}
+button.ghost:hover{background:#f1f5f9}
+.locked{padding:11px 13px;border-radius:9px;font-size:13.5px;margin-top:10px}
+
+/* ---------- Modal ---------- */
+.modalbg{
+  display:none;position:fixed;inset:0;background:rgba(15,23,20,.45);z-index:80;
+  align-items:center;justify-content:center;padding:16px;
+}
+.modalbg.open{display:flex}
+.modal{
+  background:#ffffff;border-radius:16px;padding:20px;width:100%;max-width:400px;
+  box-shadow:0 20px 50px rgba(0,0,0,.25);border:1px solid var(--line);
+}
+.modal h3{margin:0 0 6px;font-size:17px;color:var(--g1)}
+.modal p{margin:0 0 14px;font-size:12.5px;color:var(--mute);line-height:1.5}
+.modal .fgrp{margin-bottom:10px}
+
+/* ---------- Animated Staff Dashboard ---------- */
+.dashgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
+.dashcard{
+  background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);
+  animation:dashIn .35s cubic-bezier(.22,1,.36,1) both;
+}
+.dashcard.d2{animation-delay:.07s}
+@keyframes dashIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.dashhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.dashhead h3{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+.dashhead h3::before{content:"";width:3.5px;height:14px;border-radius:4px;background:var(--g2)}
+.dpill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:#f0fdf4;color:var(--g1);border:1px solid #bbf7d0}
+.dpill.pend{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
+
+.ringrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ringwrap{position:relative;width:88px;height:88px;flex:none;display:grid;place-items:center}
+.ringwrap svg{width:88px;height:88px;transform:rotate(-90deg)}
+.rtrack{fill:none;stroke:#edf2f0;stroke-width:8}
+.rfill{fill:none;stroke:url(#dashGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:226.19;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
+.rlabel{position:absolute;text-align:center;line-height:1.1}
+.rlabel b{display:block;font-size:18px;font-weight:700;color:var(--g1)}
+.rlabel small{font-size:9.5px;color:var(--mute);text-transform:uppercase}
+
+.kpigrid{flex:1;min-width:170px;display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:9px;padding:7px 9px}
+.kpi span{display:block;font-size:10.5px;color:var(--mute)}
+.kpi b{display:block;font-size:14px;margin-top:2px;font-weight:700}
+
+.segbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#f1f5f9;gap:1.5px;margin-bottom:8px}
+.segbar i{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.22,1,.36,1);border-radius:2px}
+.segleg{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:11px;color:var(--mute)}
+.segleg span{display:inline-flex;align-items:center;gap:4px}
+.segleg b{color:var(--ink)}
+.segdot{width:7px;height:7px;border-radius:50%;display:inline-block}
+
+.emplist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;padding-right:2px}
+.emprow{
+  display:flex;justify-content:space-between;align-items:center;padding:7px 10px;
+  border:1px solid var(--line);border-radius:9px;font-size:12.5px;cursor:pointer;background:#fff;
+}
+.emprow:hover{background:#f8fafc;border-color:#94a3b8}
+.emprow.sel{border-color:var(--g2);background:#f0fdf4}
+.emprow small{color:var(--mute);font-size:11px;display:block}
+
+/* ---------- compact stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:7px;margin-bottom:12px}
+.stat{background:#ffffff;border:1px solid var(--line);border-radius:9px;padding:7px 10px;border-left:3px solid var(--accent)}
+.stat span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);font-weight:500}
+.stat b{display:block;font-size:14.5px;margin-top:2px;font-weight:600;line-height:1.25}
+.stat.big{grid-column:span 2;background:var(--g1);color:#fff;border:0;border-left:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;padding:9px 12px}
+.stat.big span{color:#d5eadf;font-size:11.5px}
+.stat.big b{font-size:18px;margin-top:0}
+
+/* ---------- Visual Attendance Calendar Tab ---------- */
+.caltop{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.calfilters{display:flex;gap:10px;flex-wrap:wrap;flex:1;min-width:220px}
+.calfilters > div{flex:1;min-width:140px;max-width:230px}
+.calhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:8px;text-align:center}
+.calhead span{font-size:12px;font-weight:600;color:var(--mute);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.calhead span.wknd{color:#7c3aed}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;width:100%}
+.calempty{min-height:72px;min-width:0;border-radius:11px;background:#fafafa;border:1px dashed #efefef}
+.calcell{
+  position:relative;min-height:74px;min-width:0;overflow:hidden;border-radius:11px;padding:8px 7px 7px;cursor:pointer;
+  border:1px solid transparent;border-top-width:3px;display:flex;flex-direction:column;justify-content:space-between;user-select:none;
+}
+.calcell.sel{outline:2px solid var(--g1);outline-offset:1px}
+.calnum{font-size:17px;font-weight:700;line-height:1.1;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.caltag{font-size:9px;font-weight:700;padding:1.5px 5px;border-radius:5px;background:rgba(255,255,255,.75)}
+.calst{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600;line-height:1.2;margin-top:5px;min-width:0}
+.calst i{width:3px;height:11px;border-radius:3px;flex:none;display:inline-block}
+.calst span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.c-Present{background:#e7f6ec;border-top-color:#22c55e;color:#15803d}.c-Present .calst i{background:#16a34a}
+.c-Absent{background:#fde8e8;border-top-color:#f87171;color:#dc2626}.c-Absent .calst i{background:#ef4444}
+.c-HalfDay{background:#fef3d6;border-top-color:#f59e0b;color:#b45309}.c-HalfDay .calst i{background:#f59e0b}
+.c-PaidLeave{background:#e6f0fd;border-top-color:#60a5fa;color:#1d4ed8}.c-PaidLeave .calst i{background:#2563eb}
+.c-WeekOff{background:#efe7fd;border-top-color:#a78bfa;color:#7c3aed}.c-WeekOff .calst i{background:#8b5cf6}
+.c-Holiday{background:#dff5f3;border-top-color:#2dd4bf;color:#0f766e}.c-Holiday .calst i{background:#14b8a6}
+.c-Skip{background:#f1f5f9;border-top-color:#64748b;color:#475569}.c-Skip .calst i{background:#64748b}
+.c-NotMarked{background:#f8fafc;border-color:#e5e7eb;border-top-color:#cbd5e1;color:#64748b}.c-NotMarked .calst i{background:#94a3b8}
+.c-Upcoming,.c-NotJoined,.c-Left{background:#fafafa;border-color:#f1f5f9;border-top-color:#e2e8f0;color:#9ca3af}.c-Upcoming .calst i,.c-NotJoined .calst i,.c-Left .calst i{background:#cbd5e1}
+
+.calbottom{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.qrow{display:flex;align-items:center;gap:12px;padding:4px 0}
+.qrow + .qrow{border-top:1px solid var(--line);padding-top:10px;margin-top:6px}
+.qicon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;flex:none}
+.qicon.amber{background:#fef3c7;color:#d97706}
+.qicon.rose{background:#ffe4e6;color:#e11d48}
+.qtxt b{display:block;font-size:13.5px}
+.qtxt small{display:block;font-size:12px;color:var(--mute)}
+.hrsgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.hritem{display:flex;align-items:center;gap:8px}
+.hrbar{width:4px;height:30px;border-radius:4px;flex:none}
+.hritem span{display:block;font-size:11px;color:var(--mute)}
+.hritem b{display:block;font-size:14px;margin-top:1px}
+.hrpill{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;border:1.5px solid #5eead4;background:#f0fdfa;font-size:12px;font-weight:600;color:#0f766e;gap:6px;flex-wrap:wrap}
+
+/* ---------- Settings Day Checkboxes ---------- */
+.wchecks{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.wchk{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1.5px solid #d1d5db;
+  border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;background:#fff;user-select:none;
+}
+.wchk input{width:auto;margin:0;padding:0}
+.wchk.on{background:#ecfdf5;border-color:var(--g2);color:var(--g1);font-weight:600}
+
+/* ---------- table & color-coded columns ---------- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:8px 9px;text-align:left;border-bottom:2px solid var(--line)}
+td{padding:8px 9px;border-bottom:1px solid var(--line)}
+tbody tr:hover td{background:#f8fafc}
+tbody tr.clickrow{cursor:pointer}
+td.r,th.r{text-align:right}
+tr.sun td{background:#fffbeb}
+
+.col-p{color:#15803d !important;font-weight:700}
+.col-a{color:#dc2626 !important;font-weight:700}
+.col-hd{color:#d97706 !important;font-weight:700}
+.col-pl{color:#1d4ed8 !important;font-weight:700}
+.col-wo{color:#7c3aed !important;font-weight:700}
+.col-h{color:#0f766e !important;font-weight:700}
+.col-sk{color:#475569 !important;font-weight:700}
+.col-late{color:#ea580c !important;font-weight:700}
+.col-cut{color:#be123c !important;font-weight:700}
+.col-days{color:#1d4a37 !important;font-weight:700}
+
+.salinp{width:110px;padding:5px 8px;font-size:13px;text-align:right;border-radius:7px}
+.badge{display:inline-block;padding:2.5px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
+.s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
+.s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
+.s-WeekOff{background:var(--WeekOff);color:#4c1d95}.s-Holiday{background:var(--Holiday);color:#115e59}
+.s-Skip{background:var(--Skip);color:#334155}.s-Active{background:#dcfce7;color:#166534}.s-Left{background:#fee2e2;color:#991b1b}
+.s-NotMarked{border:1px dashed #9aa8a0;color:#7b8a82;background:transparent}
+.s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
+.warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
+.loading{padding:28px;text-align:center;color:var(--mute);font-size:13.5px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1f2d27;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.pv{font-size:12.5px;margin-top:8px;font-weight:500}
+.pv:empty{display:none}
+.pv.ok{color:#1d6b43}.pv.warn{color:#9a6700}.pv.bad{color:#a12622}
+
+@media(max-width:860px){
+  aside{transform:translateX(-100%)}aside.open{transform:none}
+  aside.open + .backdrop{display:block}
+  .wrap{margin-left:0}
+  .top{display:flex}
+  .hero{display:none}
+  main{padding:12px 10px 32px}
+  .card,.dashcard{padding:12px 10px}
+  .dashgrid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(3,1fr);gap:6px}
+  .stat.big{grid-column:span 3}
+  .calhead{gap:3px;margin-bottom:5px}
+  .calhead span{font-size:10.5px}
+  .calgrid{gap:3px}
+  .calempty,.calcell{min-height:54px;padding:5px 3px 4px;border-radius:8px}
+  .calnum{font-size:13px}
+  .caltag{display:none}
+  .calst{font-size:8px;gap:2px;margin-top:4px}
+  .calst i{width:2px;height:8px}
+  .calbottom{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand">
+    <span class="iconbox"><img class="logo" src="icon.png" alt="OM Nettwear LLP"><span class="appbadge" id="bdgSide"></span></span>
+    <div><b>OM Nettwear LLP</b><small>Employee Attendance</small></div>
+  </div>
+  <button class="nav active" data-page="mark">Mark Attendance<span class="navbadge" id="bdgNav"></span></button>
+  <button class="nav" data-page="cal">Attendance Calendar</button>
+  <button class="nav" data-page="rep">Attendance Reports</button>
+  <button class="nav" data-page="dir">Employee Directory</button>
+
+  <div id="ownerNavBox" style="display:none">
+    <div class="sep">Owner Only</div>
+    <button class="nav owner-nav" data-page="payroll">Salary &amp; Payroll</button>
+    <button class="nav owner-nav" data-page="emps">Manage Employees</button>
+    <button class="nav owner-nav" data-page="settings">Settings &amp; Holidays</button>
+  </div>
+
+  <div class="sidefoot">
+    <button class="ownerbtn" id="ownerToggleBtn">🔒 Owner Login</button>
+  </div>
+</aside>
+<div class="backdrop" id="backdrop" onclick="closeSide()"></div>
+
+<div class="wrap">
+  <div class="top">
+    <button onclick="toggleSide()" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+    <span class="iconbox"><img src="icon.png" alt="" style="width:28px;height:28px;border-radius:6px;background:#fff;object-fit:contain"><span class="appbadge" id="bdgTop"></span></span>
+    <span>OM Nettwear LLP</span>
+    <span class="topdate"><i class="syncdot" id="syncDot1"></i><span id="topDatePill"></span></span>
+  </div>
+  <header class="hero">
+    <div class="herotitle">
+      <span class="iconbox"><img class="herologo" src="icon.png" alt=""><span class="appbadge" id="bdgHero"></span></span>
+      <h1>OM <span>Nettwear LLP</span></h1>
+    </div>
+    <div class="datepill"><i class="syncdot" id="syncDot2"></i><span id="todayPill"></span></div>
+  </header>
+  <main id="main"><div class="loading">Loading...</div></main>
+</div>
+
+<!-- Owner Modal -->
+<div class="modalbg" id="ownerModal">
+  <div class="modal" id="ownerModalBody"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// YAHAN APNA NAYA APPS SCRIPT WEB APP URL (/exec) PASTE KAREIN:
+const SCRIPT_URL = 'PASTE_YOUR_NEW_APPS_SCRIPT_WEB_APP_URL_HERE';
+const STORE_KEY = 'om_nettwear_single_v1';
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+let CFG = null, page = 'mark', selEmp = '', selDate = '', calSelDate = null, repEmpId = null;
+// OWNER session stays ONLY in RAM — never saved in localStorage!
+let OWNER = null; // { pass, salt, authToken, vault: { empId: { salary: number } } }
+let saveQueue = Promise.resolve();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cls = s => 's-' + String(s).replace(/\s/g, '');
+const money = n => Number(n || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const round2 = n => Math.round(n * 100) / 100;
+const pad2 = n => (n < 10 ? '0' : '') + n;
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const LATE_MODES = ['No Penalty', 'All Late Days', 'Only Extra Late Days'];
+
+/* ---------- Zero-Knowledge Crypto (AES-256-GCM + PBKDF2 + SHA-256) ---------- */
+function toHex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+function toB64(bytes) { let bin = ''; new Uint8Array(bytes).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
+function fromB64(str) { const bin = atob(str), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
+function randHex(len = 16) { const a = new Uint8Array(len); crypto.getRandomValues(a); return toHex(a); }
+async function sha256Hex(str) { return toHex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str))); }
+async function computeAuthToken(password, saltHex) { return sha256Hex(saltHex + '::auth::' + password); }
+async function deriveAesKey(password, saltHex) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: enc.encode('vault::' + saltHex), iterations: 100000, hash: 'SHA-256' },
+    baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+  );
+}
+async function encryptVault(obj, password, saltHex) {
+  const key = await deriveAesKey(password, saltHex);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj || {})));
+  return JSON.stringify({ v: 1, iv: toB64(iv), ct: toB64(ct) });
+}
+async function decryptVault(encStr, password, saltHex) {
+  if (!encStr) return {};
+  const pack = JSON.parse(encStr);
+  const key = await deriveAesKey(password, saltHex);
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(pack.iv) }, key, fromB64(pack.ct));
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ---------- Network & Cache ---------- */
+function setSyncing(busy) {
+  ['syncDot1', 'syncDot2'].forEach(id => { const el = $('#' + id); if (el) el.classList.toggle('busy', !!busy); });
+}
+function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(CFG)); } catch (e) {} }
+function loadLocal() { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+
+async function apiGet(params) {
+  if (!SCRIPT_URL || SCRIPT_URL.includes('PASTE_YOUR')) throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
+  const res = await fetch(SCRIPT_URL + '?' + new URLSearchParams(params).toString());
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+async function apiPost(payload) {
+  if (!SCRIPT_URL || SCRIPT_URL.includes('PASTE_YOUR')) throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+function toast(m, ms = 3200){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
+function toggleSide(){ $('#side').classList.toggle('open'); }
+function closeSide(){ $('#side').classList.remove('open'); }
+function ymNow(){ return CFG.today.slice(0, 7); }
+
+function toMin(s){
+  if (s == null) return null;
+  s = String(s).trim();
+  if (!s) return null;
+  const m = /^(\d{1,2})[:.](\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/.exec(s);
+  if (!m) return null;
+  let h = +m[1], mi = +m[2];
+  if (m[3]) { const pm = m[3].toLowerCase() === 'pm'; if (h === 12) h = 0; if (pm) h += 12; }
+  return (h <= 23 && mi <= 59) ? (h * 60 + mi) : null;
+}
+function minStr(m){ if (m == null) return ''; let h = Math.floor(m / 60); const mi = m % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return pad2(h) + ':' + pad2(mi) + ' ' + ap; }
+function minVal(m){ if (m == null) return ''; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+function fmtDur(mins) { if (!mins || mins <= 0) return '00:00 Hrs'; return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60) + ' Hrs'; }
+
+/* ---------- dd/mm/yyyy date field ---------- */
+const dmy = s => s ? s.split('-').reverse().join('/') : '';
+function dmyToIso(s) {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
+  if (!m) return null;
+  const dd = +m[1], mm = +m[2], yyyy = +m[3];
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+  const dt = new Date(yyyy, mm - 1, dd, 12);
+  if (dt.getFullYear() !== yyyy || dt.getMonth() !== mm - 1 || dt.getDate() !== dd) return null;
+  return String(yyyy).padStart(4, '0') + '-' + pad2(mm) + '-' + pad2(dd);
+}
+function maskDmy(el) {
+  let v = el.value.replace(/\D/g, '').slice(0, 8);
+  if (v.length > 4) v = v.slice(0, 2) + '/' + v.slice(2, 4) + '/' + v.slice(4);
+  else if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+  el.value = v;
+}
+function dateFieldHtml(txtId, pickId, isoVal, maxIso) {
+  return `
+    <div class="datewrap">
+      <input type="text" id="${txtId}" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${dmy(isoVal)}">
+      <span class="calbtn" title="Pick date">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <input type="date" id="${pickId}" value="${isoVal}"${maxIso ? ` max="${maxIso}"` : ''}>
+      </span>
+    </div>`;
+}
+function bindDateField(txtId, pickId, onChangeIso, maxIso) {
+  const txt = $('#' + txtId), pick = $('#' + pickId);
+  const applyIso = iso => {
+    if (maxIso && iso > maxIso) { toast('Future date is not allowed.'); iso = maxIso; }
+    txt.value = dmy(iso); pick.value = iso;
+    if (onChangeIso) onChangeIso(iso);
+  };
+  pick.onchange = () => { if (pick.value) applyIso(pick.value); };
+  txt.oninput = () => { maskDmy(txt); if (txt.value.length === 10) { const iso = dmyToIso(txt.value); if (iso) applyIso(iso); } };
+  txt.onblur = () => { const iso = dmyToIso(txt.value); if (iso) applyIso(iso); else if (pick.value) txt.value = dmy(pick.value); };
+}
+
+/* ---------- Red App Icon Badge (Today's Pending Employees) ---------- */
+function getTodayPendingCount() {
+  if (!CFG || !CFG.employees) return 0;
+  const ds = CFG.today;
+  let pending = 0;
+  CFG.employees.forEach(e => {
+    if (e.status !== 'Active') return;
+    if (e.joiningDate && ds < e.joiningDate) return;
+    if (!(CFG.att[e.id] || {})[ds]) pending++;
+  });
+  return pending;
+}
+function drawFaviconBadge(count) {
+  const link = $('#favIcon');
+  if (!link) return;
+  if (!count) { link.href = 'icon.png'; return; }
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 64; c.height = 64;
+    const ctx = c.getContext('2d');
+    ctx.drawImage(img, 0, 0, 64, 64);
+    const label = count > 99 ? '99+' : String(count);
+    const r = label.length > 2 ? 19 : 16;
+    const cx = 64 - r - 1, cy = r + 1;
+    ctx.beginPath(); ctx.arc(cx, cy, r + 2, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#ef4444'; ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold ' + (label.length > 2 ? '13px' : '18px') + ' system-ui,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, cx, cy + 1);
+    link.href = c.toDataURL('image/png');
+  };
+  img.src = 'icon.png';
+}
+function updateAppBadge() {
+  const count = getTodayPendingCount();
+  const txt = count > 99 ? '99+' : String(count);
+  ['bdgSide', 'bdgTop', 'bdgHero', 'bdgNav'].forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.textContent = txt;
+    el.classList.toggle('show', count > 0);
+  });
+  document.title = count > 0 ? `(${count}) OM Nettwear LLP` : 'OM Nettwear LLP · Attendance';
+  drawFaviconBadge(count);
+  try {
+    if (count > 0 && typeof navigator.setAppBadge === 'function') navigator.setAppBadge(count).catch(() => {});
+    else if (count === 0 && typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge().catch(() => {});
+  } catch (e) {}
+}
+
+/* ---------- Owner Modal & Session Control ---------- */
+function refreshOwnerUI() {
+  const unlocked = !!OWNER;
+  $('#ownerNavBox').style.display = unlocked ? 'block' : 'none';
+  const btn = $('#ownerToggleBtn');
+  btn.classList.toggle('unlocked', unlocked);
+  btn.textContent = unlocked ? '🔓 Owner Mode (Lock)' : '🔒 Owner Login';
+}
+
+function openOwnerModal() {
+  if (OWNER) {
+    OWNER = null;
+    refreshOwnerUI();
+    if (['payroll', 'emps', 'settings'].includes(page)) { page = 'mark'; setNavActive('mark'); }
+    toast('Owner Mode Locked');
+    render();
+    return;
+  }
+  closeSide();
+  const body = $('#ownerModalBody');
+  if (!CFG.ownerConfigured) {
+    body.innerHTML = `
+      <h3>Set Owner Password (First Time)</h3>
+      <p>Salary details are encrypted with this password. Even the app creator or sheet viewers cannot see salaries without it.</p>
+      <div class="fgrp"><label>Create Secret Password</label><input type="password" id="ownP1" placeholder="Minimum 4 characters" autocomplete="new-password"></div>
+      <div class="fgrp"><label>Confirm Password</label><input type="password" id="ownP2" placeholder="Re-enter password" autocomplete="new-password"></div>
+      <div class="btnrow" style="justify-content:flex-end">
+        <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
+        <button class="primary" id="ownSetupGo">Set &amp; Unlock</button>
+      </div>`;
+    $('#ownSetupGo').onclick = doSetupOwner;
+  } else {
+    body.innerHTML = `
+      <h3>Owner Login</h3>
+      <p>Enter Owner Password to unlock Salary Payroll, Employee Management, and Settings.</p>
+      <div class="fgrp"><label>Owner Password</label><input type="password" id="ownPass" placeholder="Enter password" autocomplete="current-password"></div>
+      <div class="btnrow" style="justify-content:flex-end">
+        <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
+        <button class="primary" id="ownLoginGo">Unlock</button>
+      </div>`;
+    $('#ownLoginGo').onclick = doUnlockOwner;
+    $('#ownPass').onkeydown = e => { if (e.key === 'Enter') doUnlockOwner(); };
+  }
+  $('#ownerModal').classList.add('open');
+  setTimeout(() => { const i = body.querySelector('input'); if (i) i.focus(); }, 60);
+}
+
+function closeOwnerModal() { $('#ownerModal').classList.remove('open'); }
+
+async function doSetupOwner() {
+  const p1 = $('#ownP1').value, p2 = $('#ownP2').value;
+  if (p1.length < 4) return toast('Password must be at least 4 characters.');
+  if (p1 !== p2) return toast('Passwords do not match.');
+  const btn = $('#ownSetupGo'); btn.disabled = true; btn.textContent = 'Setting up...';
+  try {
+    const salt = randHex(16);
+    const authToken = await computeAuthToken(p1, salt);
+    const vaultEnc = await encryptVault({}, p1, salt);
+    await apiPost({ action: 'setupOwner', salt, authToken, vault: vaultEnc });
+    CFG.ownerConfigured = true;
+    CFG.ownerSalt = salt;
+    saveLocal();
+    OWNER = { pass: p1, salt, authToken, vault: {} };
+    refreshOwnerUI();
+    closeOwnerModal();
+    toast('Owner Mode Unlocked');
+    page = 'emps'; setNavActive('emps'); render();
+  } catch (e) {
+    toast('Error: ' + (e.message || e), 5000);
+    btn.disabled = false; btn.textContent = 'Set & Unlock';
+  }
+}
+
+async function doUnlockOwner() {
+  const pass = $('#ownPass').value;
+  if (!pass) return toast('Please enter password.');
+  const btn = $('#ownLoginGo'); btn.disabled = true; btn.textContent = 'Unlocking...';
+  try {
+    const authToken = await computeAuthToken(pass, CFG.ownerSalt);
+    const res = await apiPost({ action: 'unlockOwner', authToken });
+    const vault = await decryptVault(res.vault, pass, CFG.ownerSalt);
+    OWNER = { pass, salt: CFG.ownerSalt, authToken, vault };
+    refreshOwnerUI();
+    closeOwnerModal();
+    toast('Owner Mode Unlocked');
+    render();
+  } catch (e) {
+    toast(e.message || 'Incorrect Password', 4500);
+    btn.disabled = false; btn.textContent = 'Unlock';
+  }
+}
+
+/* ---------- Navigation & Boot ---------- */
+function setNavActive(pg) {
+  document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === pg));
+}
+
+function applyCfg(data, keepSel) {
+  CFG = data;
+  CFG.rules = CFG.rules || {};
+  CFG.employees = CFG.employees || [];
+  CFG.holidays = CFG.holidays || [];
+  CFG.att = CFG.att || {};
+  CFG.statuses = CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday', 'Skip'];
+  if (!keepSel || !selDate) selDate = CFG.today;
+
+  const d = new Date(CFG.today + 'T12:00:00');
+  const dTxt = d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  $('#todayPill').textContent = dTxt;
+  $('#topDatePill').textContent = dTxt;
+  updateAppBadge();
+}
+
+async function syncServer(force) {
+  setSyncing(true);
+  try {
+    const fresh = await apiGet(force ? { action: 'init', force: '1' } : { action: 'init' });
+    const had = !!CFG;
+    applyCfg(fresh, had);
+    saveLocal();
+    render();
+    if (force) toast('Synced with Google Sheet');
+  } catch (e) {
+    if (!CFG) $('#main').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>';
+    else if (force) toast('Sync failed: ' + (e.message || e), 4500);
+  } finally {
+    setSyncing(false);
+  }
+}
+
+function boot() {
+  document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
+    const pg = b.dataset.page;
+    if (['payroll', 'emps', 'settings'].includes(pg) && !OWNER) { openOwnerModal(); return; }
+    page = pg; repEmpId = null;
+    setNavActive(pg);
+    closeSide();
+    render();
+  });
+  $('#ownerToggleBtn').onclick = openOwnerModal;
+  $('#ownerModal').onclick = e => { if (e.target.id === 'ownerModal') closeOwnerModal(); };
+
+  const cached = loadLocal();
+  if (cached && cached.rules && cached.employees) {
+    applyCfg(cached, false);
+    render();
+    syncServer(false);
+  } else {
+    syncServer(false);
+  }
+}
+
+function render() {
+  refreshOwnerUI();
+  if (page === 'mark') return renderMark();
+  if (page === 'cal') return renderCalendar();
+  if (page === 'rep') return renderAttReports();
+  if (page === 'dir') return renderDirectory();
+  if (page === 'payroll') return OWNER ? renderPayroll() : renderMark();
+  if (page === 'emps') return OWNER ? renderManageEmps() : renderMark();
+  if (page === 'settings') return OWNER ? renderSettings() : renderMark();
+}
+
+/* ---------- Core Attendance & (Owner-Only) Salary Engine ---------- */
+function holNameClient(ds) {
+  for (const h of (CFG.holidays || [])) {
+    if (h.repeat ? h.date.slice(5) === ds.slice(5) : h.date === ds) return h.name;
+  }
+  return '';
+}
+
+function applyRulesClient(r, status, checkInStr, checkOutStr, offDay) {
+  const inMin = status === 'Present' ? toMin(checkInStr) : null;
+  const outMin = status === 'Present' ? toMin(checkOutStr) : null;
+  const res = { status, checkIn: minStr(inMin), checkOut: minStr(outMin), late: false, remark: '' };
+  if (status === 'Skip' || offDay || status !== 'Present' || !r) return res;
+  if (r.halfIn != null && inMin != null && inMin > r.halfIn) {
+    res.status = 'Half Day';
+    res.remark = 'Auto Half Day: check-in ' + minStr(inMin) + ' after ' + minStr(r.halfIn);
+    return res;
+  }
+  if (r.halfOut != null && outMin != null && outMin < r.halfOut) {
+    res.status = 'Half Day';
+    res.remark = 'Auto Half Day: check-out ' + minStr(outMin) + ' before ' + minStr(r.halfOut);
+    return res;
+  }
+  if (r.start != null && inMin != null && inMin > r.start) res.late = true;
+  return res;
+}
+
+function calcEmpMonth(emp, ym, includeDays, includeSalary) {
+  const s = CFG.rules || {};
+  const [y, m] = ym.split('-').map(Number);
+  const dim = new Date(y, m, 0).getDate();
+  const today = CFG.today;
+  const divisor = s.basis === '30 Days' ? 30 : dim;
+  const frac = s.halfFrac == null ? 0.5 : s.halfFrac;
+  const otMult = s.otMult == null ? 1 : s.otMult;
+  const working = s.working || [true,true,true,true,true,true,true];
+  const joinDs = emp.joiningDate || '';
+  const exitDs = emp.status === 'Left' ? (emp.exitDate || '') : '';
+  const empAtt = CFG.att[emp.id] || {};
+  const cnt = {}; CFG.statuses.forEach(x => cnt[x] = 0);
+  let unmarked = 0, late = 0, otDays = 0, workedMins = 0, expectedMins = 0;
+  const shiftDur = (s.start != null && s.end != null && s.end > s.start) ? (s.end - s.start) : 0;
+
+  const canPay = !!(includeSalary && OWNER);
+  const salary = canPay ? Number((OWNER.vault[emp.id] && OWNER.vault[emp.id].salary) || 0) : 0;
+  const rate = canPay ? (salary / divisor) : 0;
+  let otPay = 0;
+  const days = includeDays ? [] : null;
+
+  for (let d = 1; d <= dim; d++) {
+    const dt = new Date(y, m - 1, d, 12);
+    const ds = y + '-' + pad2(m) + '-' + pad2(d);
+    const dow = dt.getDay();
+    const hname = holNameClient(ds);
+    const offDay = !working[dow] || !!hname;
+    const note = hname ? hname : (!working[dow] ? 'Weekly off' : '');
+    const e = empAtt[ds];
+    let status = '', pay = 0, isLate = false, isOT = false, inS = '', outS = '', remark = '', dayMins = 0;
+
+    if (joinDs && ds < joinDs) {
+      status = 'Not Joined'; remark = 'Before joining date';
+    } else if (exitDs && ds > exitDs) {
+      status = 'Left'; remark = 'After exit date';
+    } else {
+      if (!offDay && ds <= today && shiftDur > 0 && !(e && e.status === 'Skip')) expectedMins += shiftDur;
+      if (e && cnt.hasOwnProperty(e.status)) {
+        status = e.status;
+        inS = e.checkIn || ''; outS = e.checkOut || ''; remark = e.remark || '';
+        const im = toMin(inS), om = toMin(outS);
+        if (im != null && om != null) { dayMins = om >= im ? (om - im) : (1440 - im + om); workedMins += dayMins; }
+        if (offDay && (status === 'Present' || status === 'Half Day')) {
+          const f = status === 'Present' ? 1 : frac;
+          cnt[hname ? 'Holiday' : 'Week Off']++;
+          if (canPay) pay = rate;
+          if (!hname || s.holidayOT !== false) {
+            isOT = true; otDays += f;
+            if (canPay) { const extra = rate * otMult * f; otPay += extra; pay += extra; }
+          }
+        } else {
+          cnt[status]++;
+          isLate = status === 'Present' && !!e.late;
+          if (isLate) late++;
+          if (canPay) pay = (status === 'Absent' || status === 'Skip') ? 0 : status === 'Half Day' ? rate * frac : rate;
+        }
+      } else if (ds <= today) {
+        status = 'Not Marked'; unmarked++;
+      } else {
+        status = 'Upcoming';
+      }
+    }
+
+    if (includeDays) {
+      const row = { date: ds, dayNum: d, dow, day: WEEKDAYS[dow], status, late: isLate, ot: isOT, note, checkIn: inS, checkOut: outS, dayMins, remark };
+      if (canPay) row.pay = round2(pay);
+      days.push(row);
+    }
+  }
+
+  const plPaid = s.plQuota == null ? cnt['Paid Leave'] : Math.min(cnt['Paid Leave'], s.plQuota);
+  const plUnpaid = cnt['Paid Leave'] - plPaid;
+  const gross = cnt['Present'] + cnt['Week Off'] + cnt['Holiday'] + plPaid + cnt['Half Day'] * frac;
+  const free = s.freeLate == null ? 0 : s.freeLate;
+  const per = s.penaltyPer == null ? 1 : s.penaltyPer;
+  let penalisedLate = 0;
+  if (s.lateMode === 'All Late Days' && late > free) penalisedLate = late;
+  else if (s.lateMode === 'Only Extra Late Days' && late > free) penalisedLate = late - free;
+  const penaltyDays = penalisedLate * per;
+  const payableDays = Math.max(0, gross - penaltyDays);
+
+  const out = {
+    emp, month: ym, divisor, counts: cnt, unmarked,
+    lateCount: late, freeLate: free, lateMode: s.lateMode, penaltyDays: round2(penaltyDays),
+    plQuota: s.plQuota, plUnpaid, otDays: round2(otDays), payableDays: round2(payableDays),
+    workedMins, expectedMins, days
+  };
+  if (canPay) {
+    const baseAmount = Math.min(rate * payableDays, salary);
+    out.salary = salary;
+    out.rate = round2(rate);
+    out.otPay = round2(otPay);
+    out.penaltyAmount = round2(Math.min(rate * penaltyDays, salary));
+    out.deduction = round2(Math.max(salary - baseAmount, 0));
+    out.amount = round2(baseAmount + otPay);
+  }
+  return out;
+}
+
+function activeEmps() {
+  return CFG.employees.filter(e => e.status === 'Active');
+}
+
+/* =============================================================
+   1. MARK ATTENDANCE (STAFF & OWNER)
+   ============================================================= */
+function renderMark() {
+  const curIso = (selDate && selDate <= CFG.today) ? selDate : CFG.today;
+  selDate = curIso;
+  const emps = activeEmps();
+  if (!emps.some(e => e.id === selEmp)) {
+    const firstPend = emps.find(e => !(CFG.att[e.id] || {})[curIso]);
+    selEmp = (firstPend || emps[0] || {}).id || '';
+  }
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Mark Attendance</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <label>Date (dd/mm/yyyy)</label>
+        ${dateFieldHtml('attDate', 'attDatePick', curIso, CFG.today)}
+      </div>
+      <div>
+        <label>Employee</label>
+        <select id="attEmp">${emps.length ? emps.map(e => {
+          const marked = !!(CFG.att[e.id] || {})[curIso];
+          return `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${marked ? ' ✓' : ''}</option>`;
+        }).join('') : '<option value="">No active employees</option>'}</select>
+      </div>
+    </div>
+    <div id="attForm"></div>
+  </div>
+  <div id="attDash"></div>`;
+
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#attEmp').onchange = () => { selEmp = $('#attEmp').value; renderAttForm(); renderDashboard(); };
+  bindDateField('attDate', 'attDatePick', iso => { selDate = iso; renderMark(); }, CFG.today);
+  renderAttForm();
+  renderDashboard();
+}
+
+function renderAttForm() {
+  const ds = selDate || CFG.today;
+  const emp = CFG.employees.find(e => e.id === selEmp);
+  if (!emp) {
+    $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">No active employees yet. Owner can add employees in Owner Mode → Manage Employees.</div>`;
+    return;
+  }
+  if (ds > CFG.today) {
+    $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">Future date attendance is not allowed.</div>`;
+    return;
+  }
+  const ex = (CFG.att[emp.id] || {})[ds];
+  if (ex) {
+    $('#attForm').innerHTML = `
+      <div class="locked ${cls(ex.status)}">
+        <b>${esc(emp.name)}</b>: <b>${esc(ex.status)}</b>${ex.late ? ' (Late)' : ''}${ex.checkIn ? ' · In ' + esc(ex.checkIn) : ''}${ex.checkOut ? ' · Out ' + esc(ex.checkOut) : ''}${ex.remark ? '<br>' + esc(ex.remark) : ''}
+      </div>`;
+    return;
+  }
+
+  const r = CFG.rules || {};
+  const dow = new Date(ds + 'T12:00:00').getDay();
+  const holName = holNameClient(ds);
+  const isWeekOff = !!(r.working && r.working[dow] === false);
+  const defStatus = holName ? 'Holiday' : isWeekOff ? 'Week Off' : 'Present';
+  const beforeJoin = emp.joiningDate && ds < emp.joiningDate;
+
+  $('#attForm').innerHTML = `
+    ${beforeJoin ? `<div class="warn" style="margin-top:10px;margin-bottom:0">Selected date is before ${esc(emp.name)}'s Joining Date (${dmy(emp.joiningDate)}).</div>` : ''}
+    <div class="grid2" style="margin-top:10px">
+      <div>
+        <label>Status</label>
+        <select id="attSt">${CFG.statuses.map(s => `<option value="${esc(s)}"${s === defStatus ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      </div>
+      <div>
+        <label>Check-In</label>
+        <input type="time" id="attCi" value="${defStatus === 'Present' ? minVal(r.start) : ''}">
+      </div>
+      <div>
+        <label>Check-Out</label>
+        <input type="time" id="attCoTime" value="${defStatus === 'Present' ? minVal(r.end) : ''}">
+      </div>
+      <div>
+        <label>Remark</label>
+        <input type="text" id="attRm" placeholder="Optional" value="${holName ? esc(holName) : ''}">
+      </div>
+    </div>
+    <div class="pv" id="attPv"></div>
+    <div class="btnrow">
+      <button class="primary" id="saveBtn">Save Attendance</button>
+      <button class="skipbtn" id="quickSkipBtn">Skip Day</button>
+    </div>`;
+
+  $('#attSt').onchange = () => {
+    if ($('#attSt').value === 'Present') {
+      if (!$('#attCi').value) $('#attCi').value = minVal(r.start);
+      if (!$('#attCoTime').value) $('#attCoTime').value = minVal(r.end);
+    }
+    updatePreview();
+  };
+  $('#attCi').oninput = updatePreview;
+  $('#attCoTime').oninput = updatePreview;
+  $('#saveBtn').onclick = () => saveAtt(null);
+  $('#quickSkipBtn').onclick = () => saveAtt('Skip');
+  updatePreview();
+}
+
+function updatePreview() {
+  const st = $('#attSt').value;
+  const isP = st === 'Present';
+  const ci = $('#attCi'), coT = $('#attCoTime');
+  ci.disabled = !isP; coT.disabled = !isP;
+  if (!isP) { ci.value = ''; coT.value = ''; }
+  const r = CFG.rules || {};
+  const im = toMin(ci.value), om = toMin(coT.value);
+  let msg = '', kind = '';
+  if (isP) {
+    if (r.halfIn != null && im != null && im > r.halfIn) { msg = 'Auto Half Day (after ' + minStr(r.halfIn) + ')'; kind = 'bad'; }
+    else if (r.halfOut != null && om != null && om < r.halfOut) { msg = 'Auto Half Day (before ' + minStr(r.halfOut) + ')'; kind = 'bad'; }
+    else if (r.start != null && im != null && im > r.start) { msg = 'Late'; kind = 'warn'; }
+    else if (im != null) { msg = 'On time'; kind = 'ok'; }
+  }
+  const p = $('#attPv'); p.textContent = msg; p.className = 'pv ' + kind;
+}
+
+function saveAtt(forcedStatus) {
+  const emp = CFG.employees.find(e => e.id === selEmp);
+  const date = dmyToIso($('#attDate').value);
+  const status = forcedStatus || $('#attSt').value;
+  const checkIn = status === 'Present' ? $('#attCi').value : '';
+  const checkOut = status === 'Present' ? $('#attCoTime').value : '';
+  const remark = $('#attRm').value.trim();
+
+  if (!emp) return toast('Select an employee.');
+  if (!date) return toast('Enter a valid date (dd/mm/yyyy).');
+  if (date > CFG.today) return toast('Future date is not allowed.');
+  if ((CFG.att[emp.id] || {})[date]) return toast('Already marked for this date.');
+
+  const r = CFG.rules || {};
+  const dow = new Date(date + 'T12:00:00').getDay();
+  const hname = holNameClient(date);
+  const offDay = !(r.working || [true,true,true,true,true,true,true])[dow] || !!hname;
+  const opt = applyRulesClient(r, status, checkIn, checkOut, offDay);
+  const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
+  const entry = { status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut, late: opt.late, remark: combinedRemark };
+
+  CFG.att[emp.id] = CFG.att[emp.id] || {};
+  CFG.att[emp.id][date] = entry;
+  saveLocal();
+  updateAppBadge();
+
+  let msg = status === 'Skip' ? 'Day Skipped' : 'Saved';
+  if (opt.status !== status) msg = 'Saved as ' + opt.status;
+  else if (opt.late) msg = 'Saved (Late)';
+  else if (offDay && (status === 'Present' || status === 'Half Day') && (!hname || r.holidayOT !== false)) msg = 'Saved (Overtime)';
+  toast(emp.name + ': ' + msg);
+
+  const nextPend = activeEmps().find(e => !(CFG.att[e.id] || {})[date]);
+  if (nextPend) selEmp = nextPend.id;
+  renderMark();
+
+  setSyncing(true);
+  saveQueue = saveQueue.then(() =>
+    apiPost({ action: 'saveAttendance', empId: emp.id, date, status, checkIn, checkOut, remark })
+      .then(res => { if (res && res.entry) { CFG.att[emp.id][date] = res.entry; saveLocal(); updateAppBadge(); } })
+      .catch(err => {
+        delete CFG.att[emp.id][date]; saveLocal(); updateAppBadge();
+        toast('Save failed: ' + (err.message || err), 5000);
+        if (page === 'mark') renderMark();
+      })
+      .finally(() => setSyncing(false))
+  );
+}
+
+/* ---------- Animated Staff Dashboard (No Salary Data) ---------- */
+function renderDashboard() {
+  const ds = selDate || CFG.today;
+  const emps = activeEmps();
+  let p = 0, hd = 0, ab = 0, lv = 0, sk = 0, pend = 0, lateCnt = 0;
+  emps.forEach(e => {
+    const rec = (CFG.att[e.id] || {})[ds];
+    if (!rec) { pend++; return; }
+    if (rec.status === 'Present') { p++; if (rec.late) lateCnt++; }
+    else if (rec.status === 'Half Day') hd++;
+    else if (rec.status === 'Absent') ab++;
+    else if (rec.status === 'Skip') sk++;
+    else lv++;
+  });
+  const total = emps.length;
+  const marked = total - pend;
+  const pct = total > 0 ? Math.round((marked / total) * 100) : 0;
+  const circ = 226.19;
+  const offset = (circ * (1 - pct / 100)).toFixed(2);
+  const segs = [
+    { label: 'Present', val: p, col: '#16a34a' },
+    { label: 'Half', val: hd, col: '#f59e0b' },
+    { label: 'Off/Leave', val: lv, col: '#7c3aed' },
+    { label: 'Skip', val: sk, col: '#64748b' },
+    { label: 'Absent', val: ab, col: '#dc2626' },
+    { label: 'Pending', val: pend, col: '#cbd5e1' }
+  ];
+
+  $('#attDash').innerHTML = `
+  <div class="dashgrid">
+    <div class="dashcard">
+      <div class="dashhead">
+        <h3>Daily Overview · ${dmy(ds)}</h3>
+        <span class="dpill${pend ? ' pend' : ''}">${pend ? pend + ' Pending' : 'All Marked'}</span>
+      </div>
+      <div class="ringrow">
+        <div class="ringwrap">
+          <svg viewBox="0 0 88 88">
+            <defs><linearGradient id="dashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#16a34a"/><stop offset="100%" stop-color="#e3b43c"/>
+            </linearGradient></defs>
+            <circle class="rtrack" cx="44" cy="44" r="36"></circle>
+            <circle class="rfill" id="dashRing" cx="44" cy="44" r="36"></circle>
+          </svg>
+          <div class="rlabel"><b>${pct}%</b><small>Marked</small></div>
+        </div>
+        <div class="kpigrid">
+          <div class="kpi"><span>Total Staff</span><b>${total}</b></div>
+          <div class="kpi"><span>Present</span><b style="color:#15803d">${p}</b></div>
+          <div class="kpi"><span>Absent</span><b style="color:#dc2626">${ab}</b></div>
+          <div class="kpi"><span>Late Today</span><b style="color:#d97706">${lateCnt}</b></div>
+        </div>
+      </div>
+      <div class="segbar" id="dashSeg">
+        ${total > 0 ? segs.filter(s => s.val > 0).map(s => `<i data-w="${((s.val / total) * 100).toFixed(2)}%" style="background:${s.col}"></i>`).join('') : ''}
+      </div>
+      <div class="segleg">
+        ${segs.filter(s => s.val > 0 || s.label === 'Present' || s.label === 'Pending').map(s => `<span><i class="segdot" style="background:${s.col}"></i>${s.label} <b>${s.val}</b></span>`).join('')}
+      </div>
+    </div>
+
+    <div class="dashcard d2">
+      <div class="dashhead">
+        <h3>Staff Queue · ${dmy(ds)}</h3>
+        <span class="dpill">${marked}/${total} Done</span>
+      </div>
+      <div class="emplist">
+        ${emps.length ? emps.map(e => {
+          const rec = (CFG.att[e.id] || {})[ds];
+          return `<div class="emprow${e.id === selEmp ? ' sel' : ''}" data-eid="${esc(e.id)}">
+            <div><b>${esc(e.name)}</b><small>${esc(e.role || e.id)}</small></div>
+            <div>${rec ? `<span class="badge ${cls(rec.status)}">${esc(rec.status)}</span>` : `<span class="badge s-NotMarked">Pending</span>`}</div>
+          </div>`;
+        }).join('') : '<div class="loading" style="padding:16px">No active employees yet.</div>'}
+      </div>
+    </div>
+  </div>`;
+
+  requestAnimationFrame(() => {
+    const ring = $('#dashRing'); if (ring) ring.style.strokeDashoffset = offset;
+    document.querySelectorAll('#dashSeg i').forEach(el => el.style.width = el.dataset.w);
+  });
+  document.querySelectorAll('#attDash .emprow').forEach(el => {
+    el.onclick = () => { selEmp = el.dataset.eid; $('#attEmp').value = selEmp; renderAttForm(); renderDashboard(); };
+  });
+}
+
+/* =============================================================
+   2. ATTENDANCE CALENDAR (STAFF & OWNER — NO SALARY)
+   ============================================================= */
+function renderCalendar() {
+  const ym = window._ym || ymNow();
+  const emps = CFG.employees;
+  if (!emps.some(e => e.id === selEmp)) selEmp = (emps[0] || {}).id || '';
+  const isMob = window.innerWidth <= 860;
+  const headers = isMob ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Attendance Calendar</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <div class="caltop">
+      <div class="calfilters">
+        <div><label>Employee</label><select id="calEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)}${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
+        <div><label>Month</label><input type="month" id="calYm" value="${ym}"></div>
+      </div>
+      <div id="calAction"></div>
+    </div>
+    <div class="calhead">${headers.map((h, i) => `<span${i >= 5 ? ' class="wknd"' : ''}>${h}</span>`).join('')}</div>
+    <div class="calgrid" id="calGrid"></div>
+  </div>
+  <div class="calbottom" id="calBottom"></div>`;
+
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#calEmp').onchange = () => { selEmp = $('#calEmp').value; drawCal(); };
+  $('#calYm').onchange = () => { window._ym = $('#calYm').value; calSelDate = null; drawCal(); };
+  drawCal();
+}
+
+function drawCal() {
+  const emp = CFG.employees.find(e => e.id === selEmp);
+  const ym = $('#calYm').value;
+  if (!emp || !ym) {
+    $('#calGrid').innerHTML = '';
+    $('#calBottom').innerHTML = '<div class="card">No employee selected.</div>';
+    return;
+  }
+  const r = calcEmpMonth(emp, ym, true, false);
+  const leadBlanks = (r.days[0].dow + 6) % 7;
+  if (!calSelDate || calSelDate.slice(0, 7) !== ym) calSelDate = ym === CFG.today.slice(0, 7) ? CFG.today : r.days[0].date;
+
+  let html = '';
+  for (let i = 0; i < leadBlanks; i++) html += `<div class="calempty"></div>`;
+  r.days.forEach(d => {
+    const tag = d.ot ? 'OT' : d.late ? 'LATE' : '';
+    const shortSt = d.status === 'Not Marked' ? 'Unmarked' : d.status;
+    html += `<div class="calcell c-${d.status.replace(/\s/g,'')}${d.date === calSelDate ? ' sel' : ''}" data-ds="${d.date}">
+      <div class="calnum"><span>${d.dayNum}</span>${tag ? `<span class="caltag">${tag}</span>` : ''}</div>
+      <div class="calst"><i></i><span>${esc(shortSt)}</span></div>
+    </div>`;
+  });
+  $('#calGrid').innerHTML = html;
+
+  document.querySelectorAll('#calGrid .calcell').forEach(c => {
+    c.onclick = () => {
+      calSelDate = c.dataset.ds;
+      document.querySelectorAll('#calGrid .calcell').forEach(x => x.classList.toggle('sel', x.dataset.ds === calSelDate));
+      updateCalFooter(r);
+    };
+  });
+  updateCalFooter(r);
+}
+
+function updateCalFooter(r) {
+  const d = r.days.find(x => x.date === calSelDate) || r.days[0];
+  const canMark = d && d.status === 'Not Marked' && d.date <= CFG.today && r.emp.status === 'Active';
+  $('#calAction').innerHTML = canMark ? `<button class="primary" id="calJumpBtn" style="padding:8px 14px;font-size:12.5px">Mark ${dmy(d.date)}</button>` : '';
+  if (canMark) {
+    $('#calJumpBtn').onclick = () => { selEmp = r.emp.id; selDate = d.date; page = 'mark'; setNavActive('mark'); render(); };
+  }
+
+  const plUsed = r.counts['Paid Leave'] || 0;
+  const plText = r.plQuota != null ? `${Math.max(0, r.plQuota - plUsed)} Available (${plUsed} Used)` : `${plUsed} Taken (No Limit)`;
+  const lateUsed = r.lateCount || 0;
+  const lateText = r.lateMode === 'No Penalty' ? `${lateUsed} Late (No Penalty)` : `${Math.max(0, (r.freeLate || 0) - lateUsed)} Free Left (${lateUsed} Used)`;
+
+  $('#calBottom').innerHTML = `
+    <div class="card" style="margin-bottom:0">
+      <div class="qrow">
+        <div class="qicon amber"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M9 16l2 2 4-4"/></svg></div>
+        <div class="qtxt"><b>Paid Leave</b><small>${esc(plText)}</small></div>
+      </div>
+      <div class="qrow">
+        <div class="qicon rose"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div class="qtxt"><b>Free Late Days</b><small>${esc(lateText)}</small></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:0">
+      <div class="hrsgrid">
+        <div class="hritem"><div class="hrbar" style="background:#10b981"></div><div><span>Expected Hrs</span><b style="color:#059669">${fmtDur(r.expectedMins)}</b></div></div>
+        <div class="hritem"><div class="hrbar" style="background:#8b5cf6"></div><div><span>Worked Hrs</span><b style="color:#7c3aed">${fmtDur(r.workedMins)}</b></div></div>
+      </div>
+      <div class="hrpill">
+        <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Skip: ${r.counts['Skip'] || 0}d</span>
+        <span>OT: ${r.otDays}d</span>
+      </div>
+    </div>`;
+}
+
+/* =============================================================
+   3. ATTENDANCE REPORTS (STAFF & OWNER — ZERO SALARY DATA)
+   ============================================================= */
+function renderAttReports() {
+  const ym = window._ym || ymNow();
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Attendance Reports</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="repYm" value="${ym}"></div></div></div>
+  <div id="repOut"></div>`;
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#repYm').onchange = () => { window._ym = $('#repYm').value; drawAttReports(); };
+  drawAttReports();
+}
+
+function drawAttReports() {
+  const ym = $('#repYm').value;
+  if (!ym) return;
+  const rows = CFG.employees.map(e => calcEmpMonth(e, ym, repEmpId === e.id, false));
+
+  let detailHtml = '';
+  if (repEmpId) {
+    const det = rows.find(x => x.emp.id === repEmpId);
+    if (det) {
+      detailHtml = `
+      <div class="card">
+        <div class="bar" style="margin-bottom:8px">
+          <h3 style="margin:0">${esc(det.emp.name)} (${esc(det.emp.id)}) · Daily Log</h3>
+          <button class="ghost" id="closeLogBtn">Close</button>
+        </div>
+        <div class="scroll"><table><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check-In</th><th>Check-Out</th><th>Late</th><th>Remark</th></tr></thead><tbody>
+          ${det.days.map(d => `<tr class="${d.day === 'Sun' ? 'sun' : ''}"><td>${dmy(d.date)}</td><td>${d.day}</td>
+            <td><span class="badge ${cls(d.status)}">${d.status}</span>${d.ot ? ' <span class="badge s-Holiday">OT</span>' : ''}</td>
+            <td>${esc(d.checkIn) || '-'}</td><td>${esc(d.checkOut) || '-'}</td>
+            <td>${d.late ? '<span class="badge s-HalfDay">Late</span>' : '-'}</td><td>${esc(d.remark)}</td></tr>`).join('')}
+        </tbody></table></div>
+      </div>`;
+    }
+  }
+
+  $('#repOut').innerHTML = `
+  <div class="card scroll">
+    ${rows.length ? `<table><thead><tr>
+      <th>Employee</th><th>Role</th>
+      <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th><th class="r col-pl">PL</th>
+      <th class="r col-wo">WO</th><th class="r col-h">H</th><th class="r col-sk">SK</th>
+      <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th><th class="r">Worked</th>
+    </tr></thead><tbody>
+      ${rows.map(x => `<tr class="clickrow" data-eid="${esc(x.emp.id)}">
+        <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)}${x.unmarked ? ` · <span style="color:#b27400">${x.unmarked} unmarked</span>` : ''}</small></td>
+        <td>${esc(x.emp.role) || '-'}</td>
+        <td class="r col-p">${x.counts['Present']}</td><td class="r col-a">${x.counts['Absent']}</td>
+        <td class="r col-hd">${x.counts['Half Day']}</td><td class="r col-pl">${x.counts['Paid Leave']}</td>
+        <td class="r col-wo">${x.counts['Week Off']}</td><td class="r col-h">${x.counts['Holiday']}</td>
+        <td class="r col-sk">${x.counts['Skip'] || 0}</td><td class="r col-late">${x.lateCount}</td>
+        <td class="r col-cut">${x.penaltyDays}</td><td class="r col-days">${x.payableDays}</td>
+        <td class="r">${fmtDur(x.workedMins)}</td>
+      </tr>`).join('')}
+    </tbody></table>` : '<div class="loading">No employees found.</div>'}
+  </div>
+  ${detailHtml}`;
+
+  document.querySelectorAll('#repOut .clickrow').forEach(tr => { tr.onclick = () => { repEmpId = tr.dataset.eid; drawAttReports(); }; });
+  const cl = $('#closeLogBtn');
+  if (cl) cl.onclick = () => { repEmpId = null; drawAttReports(); };
+}
+
+/* =============================================================
+   4. EMPLOYEE DIRECTORY (READ-ONLY FOR STAFF — ZERO SALARY)
+   ============================================================= */
+function renderDirectory() {
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Employee Directory</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card scroll">
+    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+      ${CFG.employees.map(e => `<tr>
+        <td><b>${esc(e.id)}</b></td><td><b>${esc(e.name)}</b></td>
+        <td>${esc(e.role) || '-'}</td><td>${esc(e.phone) || '-'}</td>
+        <td>${e.joiningDate ? dmy(e.joiningDate) : '-'}</td>
+        <td><span class="badge s-${e.status}">${e.status}</span></td>
+      </tr>`).join('')}
+    </tbody></table>` : '<div class="loading">No employees added yet.</div>'}
+  </div>`;
+  $('#refBtn').onclick = () => syncServer(true);
+}
+
+/* =============================================================
+   5. OWNER ONLY: SALARY & PAYROLL (ENCRYPTED VAULT)
+   ============================================================= */
+function renderPayroll() {
+  const ym = window._ym || ymNow();
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Salary &amp; Payroll <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <div class="row">
+      <div style="width:180px"><label>Month</label><input type="month" id="payYm" value="${ym}"></div>
+      <div><button class="primary" id="saveAllSalBtn">Save Salary Changes</button></div>
+    </div>
+  </div>
+  <div id="payOut"></div>`;
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#payYm').onchange = () => { window._ym = $('#payYm').value; drawPayroll(); };
+  $('#saveAllSalBtn').onclick = saveVaultFromPayroll;
+  drawPayroll();
+}
+
+function drawPayroll() {
+  const ym = $('#payYm').value;
+  if (!ym) return;
+  const rows = CFG.employees.map(e => calcEmpMonth(e, ym, false, true));
+
+  const totalNet = round2(rows.reduce((a, b) => a + (b.amount || 0), 0));
+  const totalBase = round2(rows.reduce((a, b) => a + (b.salary || 0), 0));
+  const totalDed = round2(rows.reduce((a, b) => a + (b.deduction || 0), 0));
+  const totalOT = round2(rows.reduce((a, b) => a + (b.otPay || 0), 0));
+
+  $('#payOut').innerHTML = `
+  <div class="stats">
+    <div class="stat big"><span>Total Payroll Payable</span><b>${money(totalNet)}</b></div>
+    <div class="stat"><span>Full Monthly Salary</span><b>${money(totalBase)}</b></div>
+    <div class="stat"><span>Total Deduction</span><b>${money(totalDed)}</b></div>
+    <div class="stat"><span>Total OT Pay</span><b>${money(totalOT)}</b></div>
+    <div class="stat"><span>Employees</span><b>${rows.length}</b></div>
+  </div>
+  <div class="card scroll">
+    ${rows.length ? `<table><thead><tr>
+      <th>Employee</th><th class="r">Monthly Salary</th>
+      <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th>
+      <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th>
+      <th class="r">OT Pay</th><th class="r">Net Payable</th>
+    </tr></thead><tbody>
+      ${rows.map(x => `<tr>
+        <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)} · ${x.emp.status}</small></td>
+        <td class="r"><input type="number" class="salinp" data-eid="${esc(x.emp.id)}" min="0" step="100" value="${x.salary || 0}"></td>
+        <td class="r col-p">${x.counts['Present']}</td>
+        <td class="r col-a">${x.counts['Absent']}</td>
+        <td class="r col-hd">${x.counts['Half Day']}</td>
+        <td class="r col-late">${x.lateCount}</td>
+        <td class="r col-cut">${x.penaltyDays}</td>
+        <td class="r col-days">${x.payableDays}</td>
+        <td class="r">${money(x.otPay)}</td>
+        <td class="r"><b>${money(x.amount)}</b></td>
+      </tr>`).join('')}
+      <tr><td colspan="9"><b>Total Payable</b></td><td class="r"><b>${money(totalNet)}</b></td></tr>
+    </tbody></table>` : '<div class="loading">No employees yet. Add employees in Manage Employees.</div>'}
+  </div>`;
+}
+
+async function saveVaultFromPayroll() {
+  document.querySelectorAll('#payOut .salinp').forEach(inp => {
+    OWNER.vault[inp.dataset.eid] = { salary: Math.max(0, Number(inp.value) || 0) };
+  });
+  const btn = $('#saveAllSalBtn'); btn.disabled = true; btn.textContent = 'Encrypting & Saving...';
+  try {
+    const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
+    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
+    toast('Salaries Encrypted & Saved');
+    drawPayroll();
+  } catch (e) {
+    toast('Error: ' + (e.message || e), 5000);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Save Salary Changes';
+  }
+}
+
+/* =============================================================
+   6. OWNER ONLY: MANAGE EMPLOYEES (ADD / EDIT / MARK LEFT / DELETE)
+   ============================================================= */
+let editEmpId = '';
+function renderManageEmps() {
+  const cur = editEmpId ? CFG.employees.find(e => e.id === editEmpId) : null;
+  const curSal = cur ? Number((OWNER.vault[cur.id] && OWNER.vault[cur.id].salary) || 0) : '';
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Manage Employees <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <h3>${cur ? 'Edit Employee: ' + esc(cur.name) + ' (' + esc(cur.id) + ')' : 'Add New Employee'}</h3>
+    <div class="grid3">
+      <div><label>Full Name *</label><input type="text" id="eName" value="${cur ? esc(cur.name) : ''}" placeholder="Employee name"></div>
+      <div><label>Role / Dept</label><input type="text" id="eRole" value="${cur ? esc(cur.role) : ''}" placeholder="e.g. Sales, Accounts"></div>
+      <div><label>Phone</label><input type="text" id="ePhone" value="${cur ? esc(cur.phone) : ''}" placeholder="Optional"></div>
+      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur ? cur.joiningDate : CFG.today)}</div>
+      <div><label>Monthly Salary (Owner Only)</label><input type="number" id="eSal" min="0" step="100" value="${curSal}" placeholder="0"></div>
+      <div><label>Status</label><select id="eSt"><option value="Active"${!cur || cur.status === 'Active' ? ' selected' : ''}>Active</option><option value="Left"${cur && cur.status === 'Left' ? ' selected' : ''}>Left</option></select></div>
+      <div><label>Exit Date (if Left)</label>${dateFieldHtml('eExit', 'eExitPick', cur && cur.exitDate ? cur.exitDate : '')}</div>
+    </div>
+    <div class="btnrow">
+      <button class="primary" id="saveEmpBtn">${cur ? 'Update Employee' : 'Add Employee'}</button>
+      ${cur ? `<button class="ghost" id="cancelEditBtn">Cancel Edit</button>` : ''}
+    </div>
+  </div>
+
+  <div class="card scroll">
+    <h3>All Employees (${CFG.employees.length})</h3>
+    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
+      ${CFG.employees.map(e => {
+        const sal = Number((OWNER.vault[e.id] && OWNER.vault[e.id].salary) || 0);
+        return `<tr>
+          <td><b>${esc(e.id)}</b></td><td><b>${esc(e.name)}</b></td>
+          <td>${esc(e.role) || '-'}</td><td>${esc(e.phone) || '-'}</td>
+          <td>${e.joiningDate ? dmy(e.joiningDate) : '-'}</td>
+          <td><span class="badge s-${e.status}">${e.status}</span></td>
+          <td class="r"><b>${money(sal)}</b></td>
+          <td class="r" style="white-space:nowrap">
+            <button class="ghost" data-edit="${esc(e.id)}" style="padding:5px 9px;font-size:12px">Edit</button>
+            <button class="danger" data-del="${esc(e.id)}" style="padding:5px 9px;font-size:12px;margin-left:4px">Delete</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody></table>` : '<div class="loading">No employees added yet.</div>'}
+  </div>`;
+
+  bindDateField('eJoin', 'eJoinPick');
+  bindDateField('eExit', 'eExitPick');
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#saveEmpBtn').onclick = doSaveEmployee;
+  if ($('#cancelEditBtn')) $('#cancelEditBtn').onclick = () => { editEmpId = ''; renderManageEmps(); };
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editEmpId = b.dataset.edit; renderManageEmps(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => promptDeleteEmp(b.dataset.del));
+}
+
+async function doSaveEmployee() {
+  const name = $('#eName').value.trim();
+  const role = $('#eRole').value.trim();
+  const phone = $('#ePhone').value.trim();
+  const joiningDate = $('#eJoin').value.trim() ? dmyToIso($('#eJoin').value) : '';
+  const status = $('#eSt').value;
+  const exitDate = (status === 'Left' && $('#eExit').value.trim()) ? dmyToIso($('#eExit').value) : '';
+  const sal = Math.max(0, Number($('#eSal').value) || 0);
+
+  if (!name) return toast('Employee Name is required.');
+  if ($('#eJoin').value.trim() && !joiningDate) return toast('Invalid Joining Date (dd/mm/yyyy).');
+
+  const btn = $('#saveEmpBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    const res = await apiPost({
+      action: 'saveEmployee', authToken: OWNER.authToken,
+      id: editEmpId, name, role, phone, joiningDate, status, exitDate
+    });
+    const emp = res.employee;
+    OWNER.vault[emp.id] = { salary: sal };
+    const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
+    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
+
+    const idx = CFG.employees.findIndex(x => x.id === emp.id);
+    if (idx >= 0) CFG.employees[idx] = emp;
+    else CFG.employees.push(emp);
+    saveLocal();
+    updateAppBadge();
+    editEmpId = '';
+    toast('Employee & Salary Saved');
+    renderManageEmps();
+  } catch (e) {
+    toast('Error: ' + (e.message || e), 5000);
+    btn.disabled = false; btn.textContent = editEmpId ? 'Update Employee' : 'Add Employee';
+  }
+}
+
+function promptDeleteEmp(empId) {
+  const emp = CFG.employees.find(e => e.id === empId);
+  if (!emp) return;
+  const body = $('#ownerModalBody');
+  body.innerHTML = `
+    <h3>Delete ${esc(emp.name)}?</h3>
+    <p>This will permanently remove <b>${esc(emp.name)} (${esc(emp.id)})</b> from Google Sheet and erase their encrypted salary record.</p>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--ink);cursor:pointer">
+      <input type="checkbox" id="delAttChk" style="width:auto"> Also delete all attendance history for this employee
+    </label>
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
+      <button class="danger" id="confirmDelBtn">Delete Permanently</button>
+    </div>`;
+  $('#ownerModal').classList.add('open');
+  $('#confirmDelBtn').onclick = async () => {
+    const delAtt = $('#delAttChk').checked;
+    const btn = $('#confirmDelBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
+    try {
+      delete OWNER.vault[empId];
+      const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
+      await apiPost({ action: 'deleteEmployee', authToken: OWNER.authToken, empId, deleteAttendance: delAtt, vault: enc });
+      CFG.employees = CFG.employees.filter(e => e.id !== empId);
+      if (delAtt) delete CFG.att[empId];
+      saveLocal();
+      updateAppBadge();
+      closeOwnerModal();
+      toast('Employee Deleted');
+      renderManageEmps();
+    } catch (e) {
+      toast('Delete failed: ' + (e.message || e), 5000);
+      btn.disabled = false; btn.textContent = 'Delete Permanently';
+    }
+  };
+}
+
+/* =============================================================
+   7. OWNER ONLY: OM NETTWEAR LLP SETTINGS, HOLIDAYS & PASSWORD
+   ============================================================= */
+function renderSettings() {
+  const r = CFG.rules || {};
+  const wArr = r.working || [true, false, true, true, true, true, true];
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Settings &amp; Holidays <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <h3>OM Nettwear LLP · Attendance &amp; Salary Rules</h3>
+    <div class="grid3">
+      <div><label>Salary Basis</label><select id="cBasis"><option value="Calendar Days"${r.basis !== '30 Days' ? ' selected' : ''}>Calendar Days</option><option value="30 Days"${r.basis === '30 Days' ? ' selected' : ''}>30 Days</option></select></div>
+      <div><label>Shift Start</label><input type="time" id="cStart" value="${minVal(r.start)}"></div>
+      <div><label>Shift End</label><input type="time" id="cEnd" value="${minVal(r.end)}"></div>
+      <div><label>Half Day If In After</label><input type="time" id="cHIn" value="${minVal(r.halfIn)}"></div>
+      <div><label>Half Day If Out Before</label><input type="time" id="cHOut" value="${minVal(r.halfOut)}"></div>
+      <div><label>Free Late Days / Month</label><input type="number" id="cFreeL" min="0" value="${r.freeLate != null ? r.freeLate : 4}"></div>
+      <div><label>Late Penalty Mode</label><select id="cLMode">${LATE_MODES.map(m => `<option${r.lateMode === m ? ' selected' : ''}>${m}</option>`).join('')}</select></div>
+      <div><label>Penalty Days / Late</label><input type="number" id="cPPer" min="0" step="0.5" value="${r.penaltyPer != null ? r.penaltyPer : 1}"></div>
+      <div><label>Half Day Pay Fraction</label><input type="number" id="cHFrac" min="0" max="1" step="0.1" value="${r.halfFrac != null ? r.halfFrac : 0.5}"></div>
+      <div><label>Paid Leaves / Month</label><input type="number" id="cPL" min="0" value="${r.plQuota != null ? r.plQuota : ''}" placeholder="Unlimited"></div>
+      <div><label>OT Pay Multiplier</label><input type="number" id="cOT" min="0" step="0.5" value="${r.otMult != null ? r.otMult : 1}"></div>
+      <div><label>Holiday Work Gets OT</label><select id="cHOT"><option value="Yes"${r.holidayOT !== false ? ' selected' : ''}>Yes</option><option value="No"${r.holidayOT === false ? ' selected' : ''}>No</option></select></div>
+    </div>
+    <div style="margin-top:10px">
+      <label>Working Days (unchecked days are Weekly Off)</label>
+      <div class="wchecks" id="cWorkDays">
+        ${[1,2,3,4,5,6,0].map(i => `<label class="wchk${wArr[i] ? ' on' : ''}"><input type="checkbox" value="${WEEKDAYS[i]}"${wArr[i] ? ' checked' : ''}>${WEEKDAYS[i]}</label>`).join('')}
+      </div>
+    </div>
+    <div class="btnrow"><button class="primary" id="saveSetBtn">Save Settings</button></div>
+  </div>
+
+  <div class="card">
+    <h3>Holidays</h3>
+    <div class="grid3">
+      <div><label>Date</label>${dateFieldHtml('hDate', 'hDatePick', CFG.today)}</div>
+      <div><label>Holiday Name</label><input type="text" id="hName" placeholder="e.g. Diwali, Holi"></div>
+      <div><label>Repeat Every Year</label><select id="hRep"><option value="Yes">Yes</option><option value="No">No</option></select></div>
+    </div>
+    <div class="btnrow"><button class="primary" id="addHolBtn">Add Holiday</button></div>
+    <div class="scroll" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Holiday</th><th>Repeat</th><th class="r">Action</th></tr></thead><tbody>
+      ${CFG.holidays.map((h, i) => `<tr><td>${dmy(h.date)}</td><td><b>${esc(h.name)}</b></td><td>${h.repeat ? 'Yes' : 'No'}</td>
+        <td class="r"><button class="danger" data-delhol="${i}" style="padding:4px 9px;font-size:11.5px">Remove</button></td></tr>`).join('')}
+    </tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h3>Change Owner Password</h3>
+    <div class="grid2">
+      <div><label>New Password</label><input type="password" id="np1" placeholder="Min 4 chars"></div>
+      <div><label>Confirm New Password</label><input type="password" id="np2" placeholder="Re-enter"></div>
+    </div>
+    <div class="btnrow"><button class="primary" id="chgPassBtn">Update Owner Password</button></div>
+  </div>`;
+
+  bindDateField('hDate', 'hDatePick');
+  $('#refBtn').onclick = () => syncServer(true);
+  document.querySelectorAll('#cWorkDays input').forEach(ch => ch.onchange = () => ch.parentElement.classList.toggle('on', ch.checked));
+  $('#saveSetBtn').onclick = doSaveSettings;
+  $('#addHolBtn').onclick = async () => {
+    const date = dmyToIso($('#hDate').value), name = $('#hName').value.trim();
+    if (!date || !name) return toast('Enter valid date and holiday name.');
+    try {
+      await apiPost({ action: 'saveHoliday', authToken: OWNER.authToken, date, name, repeat: $('#hRep').value === 'Yes' });
+      toast('Holiday added'); syncServer(true);
+    } catch (e) { toast('Error: ' + e.message, 5000); }
+  };
+  document.querySelectorAll('[data-delhol]').forEach(b => b.onclick = async () => {
+    const h = CFG.holidays[+b.dataset.delhol]; if (!h) return;
+    try { await apiPost({ action: 'deleteHoliday', authToken: OWNER.authToken, date: h.date, name: h.name }); toast('Holiday removed'); syncServer(true); }
+    catch (e) { toast('Error: ' + e.message, 5000); }
+  });
+  $('#chgPassBtn').onclick = doChangePassword;
+}
+
+async function doSaveSettings() {
+  const days = [...document.querySelectorAll('#cWorkDays input:checked')].map(i => i.value);
+  const btn = $('#saveSetBtn'); btn.disabled = true; btn.textContent = 'Saving...';
+  try {
+    await apiPost({
+      action: 'saveSettings', authToken: OWNER.authToken,
+      basis: $('#cBasis').value, start: $('#cStart').value, end: $('#cEnd').value,
+      halfIn: $('#cHIn').value, halfOut: $('#cHOut').value,
+      freeLate: $('#cFreeL').value, lateMode: $('#cLMode').value,
+      penaltyPer: $('#cPPer').value, halfFrac: $('#cHFrac').value,
+      plQuota: $('#cPL').value, workingStr: days.join(','),
+      otMult: $('#cOT').value, holidayOT: $('#cHOT').value === 'Yes'
+    });
+    toast('Settings Saved');
+    await syncServer(true);
+  } catch (e) {
+    toast('Error: ' + (e.message || e), 5000);
+    btn.disabled = false; btn.textContent = 'Save Settings';
+  }
+}
+
+async function doChangePassword() {
+  const p1 = $('#np1').value, p2 = $('#np2').value;
+  if (p1.length < 4) return toast('Minimum 4 characters required.');
+  if (p1 !== p2) return toast('Passwords do not match.');
+  const btn = $('#chgPassBtn'); btn.disabled = true; btn.textContent = 'Updating...';
+  try {
+    const newSalt = randHex(16);
+    const newAuthToken = await computeAuthToken(p1, newSalt);
+    const newVault = await encryptVault(OWNER.vault, p1, newSalt);
+    await apiPost({ action: 'changeOwnerPassword', oldAuthToken: OWNER.authToken, newSalt, newAuthToken, newVault });
+    OWNER = { pass: p1, salt: newSalt, authToken: newAuthToken, vault: OWNER.vault };
+    CFG.ownerSalt = newSalt;
+    saveLocal();
+    $('#np1').value = ''; $('#np2').value = '';
+    toast('Owner Password Updated');
+  } catch (e) {
+    toast('Error: ' + (e.message || e), 5000);
+  } finally {
+    btn.disabled = false; btn.textContent = 'Update Owner Password';
+  }
+}
+
+boot();
+</script>
+</body>
+</html>
