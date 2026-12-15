@@ -1,7 +1,8 @@
 {
+  "id": "./index.html?app=om-nettwear-v3",
   "name": "OM Nettwear LLP",
   "short_name": "OM Nettwear",
-  "start_url": "./index.html",
+  "start_url": "./index.html?app=om-nettwear-v3",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
