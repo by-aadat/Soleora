@@ -1073,7 +1073,7 @@ function renderDashboard() {
         ${emps.length ? emps.map(e => {
           const rec = (CFG.att[e.id] || {})[ds];
           return `<div class="emprow${e.id === selEmp ? ' sel' : ''}" data-eid="${esc(e.id)}">
-            <div><b>${esc(e.name)}</b><small>${esc(e.role || e.id)}</small></div>
+            <div><b>${esc(e.name)}</b><small>${esc(e.id)}${e.role ? ' · ' + esc(e.role) : ''}</small></div>
             <div>${rec ? `<span class="badge ${cls(rec.status)}">${esc(rec.status)}</span>` : `<span class="badge s-NotMarked">Pending</span>`}</div>
           </div>`;
         }).join('') : '<div class="loading" style="padding:16px">No active employees yet.</div>'}
@@ -1105,7 +1105,8 @@ function renderCalendar() {
   <div class="card">
     <div class="caltop">
       <div class="calfilters">
-        <div><label>Employee</label><select id="calEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)}${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
+        <div><label>Employee</label><select id="calEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>
+`).join('') : '<option value="">No employees</option>'}</select></div>
         <div><label>Month</label><input type="month" id="calYm" value="${ym}"></div>
       </div>
       <div id="calAction"></div>
