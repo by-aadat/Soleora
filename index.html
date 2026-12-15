@@ -55,17 +55,16 @@ aside{
 .nav:hover{background:#fee2e2;color:var(--g1)}
 .nav.active{background:#fee2e2;color:var(--g1);font-weight:600;border-left-color:var(--g2)}
 .nav.owner-nav{color:#991b1b}
-.sidefoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.sidefoot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:none}
 .ownerbtn{
   width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
-  padding:10px 12px;border-radius:10px;border:1.5px solid #fca5a5;background:#ffffff;
-  color:var(--g1);font:600 13px inherit;cursor:pointer;
+  padding:9px 12px;border-radius:10px;border:1.5px solid #86efac;background:#ecfdf5;
+  color:#14532d;font:600 13px inherit;cursor:pointer;
 }
-.ownerbtn:hover{background:#fee2e2}
-.ownerbtn.unlocked{background:#ecfdf5;border-color:#86efac;color:#14532d}
+.ownerbtn:hover{background:#dcfce7}
 
 /* ---------- layout ---------- */
-.wrap{margin-left:248px;min-height:100vh;background:var(--bg)}
+.wrap{margin-left:248px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
 .top{display:none;position:sticky;top:0;z-index:25;background:var(--bg-soft);color:var(--ink);border-bottom:1px solid var(--line);padding:10px 14px;align-items:center;gap:10px;font-weight:600}
 .top button{background:none;border:0;padding:4px;margin:0;color:var(--g1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .topdate{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--mute);background:#ffffff;border:1px solid var(--line);padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:6px}
@@ -78,10 +77,22 @@ aside{
 .syncdot{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
 .syncdot.busy{background:#f59e0b;animation:blink .7s ease-in-out infinite alternate}
 @keyframes blink{from{opacity:.35}to{opacity:1}}
-main{padding:14px 28px 36px;max-width:1100px}
+main{padding:14px 28px 20px;max-width:1100px;width:100%;flex:1}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--g1)}
 .ownerchip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;text-transform:uppercase;letter-spacing:.04em}
+
+/* ---------- Stealth Owner Trigger (Blends into background) ---------- */
+.pagefoot{
+  max-width:1100px;width:100%;padding:8px 28px 18px;
+  display:flex;justify-content:flex-end;align-items:center;
+}
+.stealth-key{
+  font-size:11px;font-weight:500;letter-spacing:.04em;
+  color:#e8bcbc;padding:4px 8px;border-radius:6px;
+  cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;
+}
+.stealth-key.active{color:#15803d}
 
 /* ---------- cards & controls ---------- */
 .card{
@@ -288,7 +299,8 @@ tr.sun td{background:#fffbeb}
   .wrap{margin-left:0}
   .top{display:flex}
   .hero{display:none}
-  main{padding:12px 10px 32px}
+  main{padding:12px 10px 16px}
+  .pagefoot{padding:6px 12px 18px}
   .card,.dashcard{padding:12px 10px}
   .dashgrid{grid-template-columns:1fr}
   .stats{grid-template-columns:repeat(3,1fr);gap:6px}
@@ -323,8 +335,8 @@ tr.sun td{background:#fffbeb}
     <button class="nav owner-nav" data-page="settings">Settings &amp; Holidays</button>
   </div>
 
-  <div class="sidefoot">
-    <button class="ownerbtn" id="ownerToggleBtn">🔒 Owner Login</button>
+  <div class="sidefoot" id="sideFoot">
+    <button class="ownerbtn" id="ownerExitBtn">Exit Owner Mode</button>
   </div>
 </aside>
 <div class="backdrop" id="backdrop" onclick="closeSide()"></div>
@@ -344,6 +356,9 @@ tr.sun td{background:#fffbeb}
     <div class="datepill"><i class="syncdot" id="syncDot2"></i><span id="todayPill"></span></div>
   </header>
   <main id="main"><div class="loading">Loading...</div></main>
+  <footer class="pagefoot">
+    <span class="stealth-key" id="stealthOwner">v1.0</span>
+  </footer>
 </div>
 
 <!-- Owner Modal -->
@@ -353,8 +368,7 @@ tr.sun td{background:#fffbeb}
 <div class="toast" id="toast"></div>
 
 <script>
-// YAHAN APNA OM NETTWEAR LLP APPS SCRIPT WEB APP URL (/exec) PASTE KAREIN:
-const SCRIPT_URL = 'PASTE_YOUR_OM_NETTWEAR_APPS_SCRIPT_URL_HERE';
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
 const STORE_KEY = 'om_nettwear_single_v1';
 
 if ('serviceWorker' in navigator) {
@@ -411,14 +425,12 @@ function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(CFG)
 function loadLocal() { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 
 async function apiGet(params) {
-  if (!SCRIPT_URL || SCRIPT_URL.includes('PASTE_YOUR')) throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
   const res = await fetch(SCRIPT_URL + '?' + new URLSearchParams(params).toString());
   const data = await res.json();
   if (data && data.error) throw new Error(data.error);
   return data;
 }
 async function apiPost(payload) {
-  if (!SCRIPT_URL || SCRIPT_URL.includes('PASTE_YOUR')) throw new Error('Please paste your Apps Script Web App URL in SCRIPT_URL inside index.html.');
   const res = await fetch(SCRIPT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -537,45 +549,48 @@ function updateAppBadge() {
   } catch (e) {}
 }
 
-/* ---------- Owner Modal & Session Control ---------- */
+/* ---------- Stealth Owner Access & Session Control ---------- */
 function refreshOwnerUI() {
   const unlocked = !!OWNER;
   $('#ownerNavBox').style.display = unlocked ? 'block' : 'none';
-  const btn = $('#ownerToggleBtn');
-  btn.classList.toggle('unlocked', unlocked);
-  btn.textContent = unlocked ? '🔓 Owner Mode (Lock)' : '🔒 Owner Login';
+  $('#sideFoot').style.display = unlocked ? 'block' : 'none';
+  $('#stealthOwner').classList.toggle('active', unlocked);
+}
+
+function lockOwnerMode() {
+  OWNER = null;
+  refreshOwnerUI();
+  if (['payroll', 'emps', 'settings'].includes(page)) { page = 'mark'; setNavActive('mark'); }
+  closeSide();
+  toast('Owner Mode Closed');
+  render();
 }
 
 function openOwnerModal() {
-  if (OWNER) {
-    OWNER = null;
-    refreshOwnerUI();
-    if (['payroll', 'emps', 'settings'].includes(page)) { page = 'mark'; setNavActive('mark'); }
-    toast('Owner Mode Locked');
-    render();
-    return;
-  }
+  if (!CFG) return;
+  if (OWNER) { lockOwnerMode(); return; }
   closeSide();
   const body = $('#ownerModalBody');
   if (!CFG.ownerConfigured) {
     body.innerHTML = `
-      <h3>Set Owner Password (First Time)</h3>
-      <p>Salary details are encrypted with this password. Even the app creator or sheet viewers cannot see salaries without it.</p>
+      <h3>Set Owner Password</h3>
+      <p>Salary details are encrypted with this password. Only someone with this password can view or edit salaries.</p>
       <div class="fgrp"><label>Create Secret Password</label><input type="password" id="ownP1" placeholder="Minimum 4 characters" autocomplete="new-password"></div>
       <div class="fgrp"><label>Confirm Password</label><input type="password" id="ownP2" placeholder="Re-enter password" autocomplete="new-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
         <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
-        <button class="primary" id="ownSetupGo">Set &amp; Unlock</button>
+        <button class="primary" id="ownSetupGo">Set &amp; Enter</button>
       </div>`;
     $('#ownSetupGo').onclick = doSetupOwner;
+    $('#ownP2').onkeydown = e => { if (e.key === 'Enter') doSetupOwner(); };
   } else {
     body.innerHTML = `
-      <h3>Owner Login</h3>
-      <p>Enter Owner Password to unlock Salary Payroll, Employee Management, and Settings.</p>
-      <div class="fgrp"><label>Owner Password</label><input type="password" id="ownPass" placeholder="Enter password" autocomplete="current-password"></div>
+      <h3>Owner Access</h3>
+      <p>Enter password to access Salary Payroll, Employee Management, and Settings.</p>
+      <div class="fgrp"><label>Password</label><input type="password" id="ownPass" placeholder="Enter password" autocomplete="current-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
         <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
-        <button class="primary" id="ownLoginGo">Unlock</button>
+        <button class="primary" id="ownLoginGo">Enter</button>
       </div>`;
     $('#ownLoginGo').onclick = doUnlockOwner;
     $('#ownPass').onkeydown = e => { if (e.key === 'Enter') doUnlockOwner(); };
@@ -602,18 +617,18 @@ async function doSetupOwner() {
     OWNER = { pass: p1, salt, authToken, vault: {} };
     refreshOwnerUI();
     closeOwnerModal();
-    toast('Owner Mode Unlocked');
+    toast('Owner Mode Active');
     page = 'emps'; setNavActive('emps'); render();
   } catch (e) {
     toast('Error: ' + (e.message || e), 5000);
-    btn.disabled = false; btn.textContent = 'Set & Unlock';
+    btn.disabled = false; btn.textContent = 'Set & Enter';
   }
 }
 
 async function doUnlockOwner() {
   const pass = $('#ownPass').value;
   if (!pass) return toast('Please enter password.');
-  const btn = $('#ownLoginGo'); btn.disabled = true; btn.textContent = 'Unlocking...';
+  const btn = $('#ownLoginGo'); btn.disabled = true; btn.textContent = 'Verifying...';
   try {
     const authToken = await computeAuthToken(pass, CFG.ownerSalt);
     const res = await apiPost({ action: 'unlockOwner', authToken });
@@ -621,11 +636,11 @@ async function doUnlockOwner() {
     OWNER = { pass, salt: CFG.ownerSalt, authToken, vault };
     refreshOwnerUI();
     closeOwnerModal();
-    toast('Owner Mode Unlocked');
+    toast('Owner Mode Active');
     render();
   } catch (e) {
     toast(e.message || 'Incorrect Password', 4500);
-    btn.disabled = false; btn.textContent = 'Unlock';
+    btn.disabled = false; btn.textContent = 'Enter';
   }
 }
 
@@ -676,7 +691,8 @@ function boot() {
     closeSide();
     render();
   });
-  $('#ownerToggleBtn').onclick = openOwnerModal;
+  $('#stealthOwner').onclick = openOwnerModal;
+  $('#ownerExitBtn').onclick = lockOwnerMode;
   $('#ownerModal').onclick = e => { if (e.target.id === 'ownerModal') closeOwnerModal(); };
 
   const cached = loadLocal();
@@ -874,7 +890,7 @@ function renderAttForm() {
   const ds = selDate || CFG.today;
   const emp = CFG.employees.find(e => e.id === selEmp);
   if (!emp) {
-    $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">No active employees yet. Owner can add employees in Owner Mode → Manage Employees.</div>`;
+    $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">No active employees found yet.</div>`;
     return;
   }
   if (ds > CFG.today) {
@@ -1357,7 +1373,7 @@ async function saveVaultFromPayroll() {
 }
 
 /* =============================================================
-   6. OWNER ONLY: MANAGE EMPLOYEES (ADD / EDIT / FULL DELETE)
+   6. OWNER ONLY: MANAGE EMPLOYEES (ADD / EDIT / COMPLETE DELETE)
    ============================================================= */
 let editEmpId = '';
 function renderManageEmps() {
