@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#991b1b">
 <title>Nettwear Attendance</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link id="favIcon" rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json?v=4">
@@ -26,7 +28,7 @@ body{
 /* ---------- sidebar ---------- */
 aside{
   width:248px;position:fixed;top:0;bottom:0;left:0;z-index:30;padding:18px 12px;overflow:auto;color:var(--ink);
-  background:var(--bg-soft);border-right:1px solid var(--line);transition:transform .2s ease;display:flex;flex-direction:column;
+  background:var(--bg-soft);border-right:1px solid var(--line);transition:transform .18s ease;display:flex;flex-direction:column;
 }
 .backdrop{display:none;position:fixed;inset:0;background:rgba(43,25,25,.28);z-index:28}
 .brand{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;border-bottom:1px solid var(--line);margin-bottom:10px}
@@ -75,17 +77,23 @@ aside{
 .hero h1 span{color:var(--g2)}
 .datepill{background:#ffffff;border:1px solid var(--line);padding:7px 14px;border-radius:99px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
 .syncdot{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
-.syncdot.busy{background:#f59e0b;animation:blink .7s ease-in-out infinite alternate}
+.syncdot.busy{background:#f59e0b;animation:blink .65s ease-in-out infinite alternate}
 @keyframes blink{from{opacity:.35}to{opacity:1}}
 main{padding:14px 28px 20px;max-width:1100px;width:100%;flex:1}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
 h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--g1)}
 .ownerchip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fef3c7;color:#92400e;border:1px solid #fde68a;text-transform:uppercase;letter-spacing:.04em}
+.idchip{display:inline-block;font-size:10.5px;font-weight:700;padding:1.5px 6px;border-radius:6px;background:#fee2e2;color:#991b1b;margin-left:5px;letter-spacing:.03em;vertical-align:middle}
 
 /* ---------- Stealth Owner Trigger ---------- */
 .pagefoot{max-width:1100px;width:100%;padding:8px 28px 18px;display:flex;justify-content:flex-end;align-items:center}
 .stealth-key{font-size:11px;font-weight:500;letter-spacing:.04em;color:#e8bcbc;padding:4px 8px;border-radius:6px;cursor:default;user-select:none;-webkit-tap-highlight-color:transparent}
 .stealth-key.active{color:#15803d}
+
+/* ---------- Mode Switcher Tabs ---------- */
+.modes{display:flex;gap:6px;margin-bottom:12px;background:#fee2e2;padding:4px;border-radius:11px;width:fit-content;max-width:100%}
+.mbtn{border:0;background:transparent;color:#7f1d1d;padding:7.5px 16px;border-radius:8px;font:600 13px inherit;cursor:pointer;white-space:nowrap;transition:.12s}
+.mbtn.active{background:#ffffff;color:var(--g1);box-shadow:0 2px 6px rgba(153,27,27,.12)}
 
 /* ---------- cards & controls ---------- */
 .card{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -126,7 +134,7 @@ button.ghost:hover{background:#fee2e2}
 .paybtn{
   border:1.5px solid #16a34a;background:#f0fdf4;color:#15803d;
   padding:5px 11px;border-radius:8px;font:700 11.5px inherit;cursor:pointer;white-space:nowrap;
-  transition:.15s;
+  transition:.12s;
 }
 .paybtn:hover{background:#16a34a;color:#ffffff}
 .paybtn.paid{background:#16a34a;color:#ffffff;border-color:#15803d}
@@ -143,8 +151,8 @@ button.ghost:hover{background:#fee2e2}
 }
 .bulkrow.changed{border-color:#fca5a5;background:#fff8f8}
 .bulkinfo{min-width:140px;flex:1}
-.bulkinfo b{font-size:13.5px;display:block}
-.bulkinfo small{font-size:11px;color:var(--mute)}
+.bulkinfo b{font-size:13.5px}
+.bulkinfo small{font-size:11px;color:var(--mute);display:block;margin-top:1px}
 .qst{display:flex;gap:4px;flex-wrap:wrap}
 .qbtn{
   border:1px solid #e5e7eb;background:#f8fafc;color:#475569;padding:5px 8px;border-radius:7px;
@@ -169,9 +177,7 @@ button.ghost:hover{background:#fee2e2}
 
 /* ---------- Animated Staff Dashboard ---------- */
 .dashgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
-.dashcard{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);animation:dashIn .28s cubic-bezier(.22,1,.36,1) both}
-.dashcard.d2{animation-delay:.05s}
-@keyframes dashIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.dashcard{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow)}
 .dashhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dashhead h3{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;color:var(--g1)}
 .dashhead h3::before{content:"";width:3.5px;height:14px;border-radius:4px;background:var(--g2)}
@@ -182,7 +188,7 @@ button.ghost:hover{background:#fee2e2}
 .ringwrap{position:relative;width:88px;height:88px;flex:none;display:grid;place-items:center}
 .ringwrap svg{width:88px;height:88px;transform:rotate(-90deg)}
 .rtrack{fill:none;stroke:#fee2e2;stroke-width:8}
-.rfill{fill:none;stroke:url(#dashGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:226.19;transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)}
+.rfill{fill:none;stroke:url(#dashGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:226.19;transition:stroke-dashoffset .55s cubic-bezier(.22,1,.36,1)}
 .rlabel{position:absolute;text-align:center;line-height:1.1}
 .rlabel b{display:block;font-size:18px;font-weight:700;color:var(--g1)}
 .rlabel small{font-size:9.5px;color:var(--mute);text-transform:uppercase}
@@ -193,7 +199,7 @@ button.ghost:hover{background:#fee2e2}
 .kpi b{display:block;font-size:14px;margin-top:2px;font-weight:700}
 
 .segbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#fee2e2;gap:1.5px;margin-bottom:8px}
-.segbar i{display:block;height:100%;width:0;transition:width .6s cubic-bezier(.22,1,.36,1);border-radius:2px}
+.segbar i{display:block;height:100%;width:0;transition:width .45s cubic-bezier(.22,1,.36,1);border-radius:2px}
 .segleg{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:11px;color:var(--mute)}
 .segleg span{display:inline-flex;align-items:center;gap:4px}
 .segleg b{color:var(--ink)}
@@ -202,7 +208,6 @@ button.ghost:hover{background:#fee2e2}
 .emplist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;padding-right:2px}
 .emprow{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border:1px solid #fee2e2;border-radius:9px;font-size:12.5px;cursor:pointer;background:#fff}
 .emprow:hover{background:#fff5f5;border-color:#fca5a5}
-.emprow.sel{border-color:var(--g2);background:#fef2f2}
 .emprow small{color:var(--mute);font-size:11px;display:block}
 
 /* ---------- compact stats ---------- */
@@ -330,16 +335,16 @@ tr.paidrow td{background:#f0fdf4}
     <div><b>Nettwear Attendance</b><small>OM Nettwear LLP</small></div>
   </div>
   <button class="nav active" data-page="mark">Mark Attendance<span class="navbadge" id="bdgNav"></span></button>
-  <button class="nav" data-page="month">Full Month</button>
   <button class="nav" data-page="adv">Staff Advances</button>
+  <button class="nav" data-page="addemp">Add NEW EMP</button>
   <button class="nav" data-page="cal">Attendance Calendar</button>
   <button class="nav" data-page="rep">Attendance Reports</button>
-  <button class="nav" data-page="emps">Manage Employees</button>
   <button class="nav" data-page="dir">Employee Directory</button>
 
   <div id="ownerNavBox" style="display:none">
     <div class="sep">Owner Only</div>
     <button class="nav owner-nav" data-page="payroll">Salary &amp; Payroll</button>
+    <button class="nav owner-nav" data-page="manage">Edit / Delete Staff</button>
     <button class="nav owner-nav" data-page="settings">Settings &amp; Holidays</button>
   </div>
 
@@ -377,16 +382,18 @@ tr.paidrow td{background:#f0fdf4}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
-const STORE_KEY = 'nettwear_att_cache_v8';
+const STORE_KEY = 'nettwear_att_cache_v9';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-let CFG = null, page = 'mark', selEmp = '', selDate = '', userPickedDate = false, calSelDate = null, repEmpId = null;
+let CFG = null, page = 'mark', markMode = 'bulk', selEmp = '', selDate = '', userPickedDate = false, calSelDate = null, repEmpId = null;
 let OWNER = null; // RAM-only decrypted vault: { pass, salt, authToken, aesKey, vault }
 let saveQueue = Promise.resolve();
+let pendingWrites = 0;
 let lastCfgSig = '';
+let nameCountMap = {};
 let bulkDailyMap = {};
 let bulkMonthMap = {};
 
@@ -399,6 +406,7 @@ const pad2 = n => (n < 10 ? '0' : '') + n;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const LATE_MODES = ['No Penalty', 'All Late Days', 'Only Extra Late Days'];
 const GENDERS = ['Male', 'Female', 'Other'];
+const PUZZLE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const QUICK_STS = [
   { s: 'Present', lbl: 'P' },
   { s: 'Absent', lbl: 'A' },
@@ -408,7 +416,7 @@ const QUICK_STS = [
   { s: 'Holiday', lbl: 'H' }
 ];
 
-/* ---------- Text Formatting Helpers ---------- */
+/* ---------- Text Formatting, Alphabetical Sort & Duplicate-Only ID Helpers ---------- */
 function toProperCase(str) {
   return String(str == null ? '' : str)
     .trim()
@@ -428,7 +436,51 @@ function bindCaseFormat(id, fn) {
   if (el) el.onblur = () => { el.value = fn(el.value); };
 }
 
-/* ---------- Live Local Current Date & Tenure Helpers ---------- */
+function genClientPuzzleId() {
+  const used = {};
+  (CFG && CFG.employees || []).forEach(e => used[e.id] = true);
+  let id = '';
+  for (let t = 0; t < 50; t++) {
+    let raw = '';
+    for (let i = 0; i < 6; i++) raw += PUZZLE_CHARS.charAt(Math.floor(Math.random() * PUZZLE_CHARS.length));
+    id = raw.slice(0, 3) + '-' + raw.slice(3);
+    if (!used[id]) break;
+  }
+  return id;
+}
+
+function normalizeEmployees() {
+  if (!CFG || !Array.isArray(CFG.employees)) return;
+  CFG.employees.sort((a, b) => {
+    const an = String(a.name || '').trim().toLowerCase();
+    const bn = String(b.name || '').trim().toLowerCase();
+    if (an !== bn) return an.localeCompare(bn, 'en');
+    return String(a.id || '').localeCompare(String(b.id || ''));
+  });
+  nameCountMap = {};
+  CFG.employees.forEach(e => {
+    const k = String(e.name || '').trim().toLowerCase();
+    if (k) nameCountMap[k] = (nameCountMap[k] || 0) + 1;
+  });
+}
+
+function isDupName(emp) {
+  if (!emp) return false;
+  const k = String(emp.name || '').trim().toLowerCase();
+  return (nameCountMap[k] || 0) > 1;
+}
+
+function empLabel(emp) {
+  if (!emp) return '';
+  return emp.name + (isDupName(emp) ? ` (${emp.id})` : '');
+}
+
+function empNameHtml(emp) {
+  if (!emp) return '';
+  return `<b>${esc(emp.name)}</b>` + (isDupName(emp) ? `<span class="idchip">${esc(emp.id)}</span>` : '');
+}
+
+/* ---------- Live Local Current Date & Tenure ---------- */
 function localTodayIso() {
   const now = new Date();
   return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
@@ -449,10 +501,7 @@ function calcTenure(joinDs, status, exitDs, todayIso) {
   const [sy, sm, sd] = joinDs.split('-').map(Number);
   const [ey, em, ed] = endDs.split('-').map(Number);
   let y = ey - sy, m = em - sm, d = ed - sd;
-  if (d < 0) {
-    d += new Date(ey, em - 1, 0).getDate();
-    m -= 1;
-  }
+  if (d < 0) { d += new Date(ey, em - 1, 0).getDate(); m -= 1; }
   if (m < 0) { m += 12; y -= 1; }
   const parts = [];
   if (y > 0) parts.push(y + (y === 1 ? ' yr' : ' yrs'));
@@ -473,7 +522,7 @@ function empStatsSummary(list) {
   return { total: (list || []).length, active, left, male, female, other };
 }
 
-/* ---------- Zero-Knowledge Crypto (Cached Key) ---------- */
+/* ---------- Zero-Knowledge Crypto (Cached Key -> < 2ms Save) ---------- */
 function toHex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function toB64(bytes) { let bin = ''; new Uint8Array(bytes).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
 function fromB64(str) { const bin = atob(str), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
@@ -503,10 +552,27 @@ async function decryptVaultWithKey(encStr, aesKey) {
   return obj;
 }
 
-/* ---------- Network & Cache ---------- */
+/* ---------- Network, Background Queue & Cache ---------- */
 function setSyncing(busy) {
-  ['syncDot1', 'syncDot2'].forEach(id => { const el = $('#' + id); if (el) el.classList.toggle('busy', !!busy); });
+  ['syncDot1', 'syncDot2'].forEach(id => { const el = $('#' + id); if (el) el.classList.toggle('busy', !!busy || pendingWrites > 0); });
 }
+function enqueueWrite(taskFn, onError) {
+  pendingWrites++;
+  setSyncing(true);
+  saveQueue = saveQueue.then(taskFn)
+    .catch(err => {
+      toast('Sync failed: ' + (err.message || err), 4500);
+      if (onError) onError(err);
+    })
+    .finally(() => {
+      pendingWrites = Math.max(0, pendingWrites - 1);
+      setSyncing(false);
+    });
+}
+window.addEventListener('beforeunload', e => {
+  if (pendingWrites > 0) { e.preventDefault(); e.returnValue = ''; }
+});
+
 function saveLocal() {
   try {
     const s = JSON.stringify(CFG);
@@ -533,7 +599,7 @@ async function apiPost(payload) {
   return data;
 }
 
-function toast(m, ms = 3000){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
+function toast(m, ms = 2800){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
 function toggleSide(){ $('#side').classList.toggle('open'); }
 function closeSide(){ $('#side').classList.remove('open'); }
 function ymNow(){ return localTodayIso().slice(0, 7); }
@@ -672,7 +738,7 @@ function updateAppBadge() {
   } catch (e) {}
 }
 
-/* ---------- Stealth Owner Access & Fast Vault Queue ---------- */
+/* ---------- Stealth Owner Access & Instant Vault Queue ---------- */
 function refreshOwnerUI() {
   const unlocked = !!OWNER;
   $('#ownerNavBox').style.display = unlocked ? 'block' : 'none';
@@ -681,22 +747,19 @@ function refreshOwnerUI() {
 }
 function lockOwnerMode() {
   OWNER = null;
+  editEmpId = '';
   refreshOwnerUI();
-  if (['payroll', 'settings'].includes(page)) { page = 'mark'; setNavActive('mark'); }
+  if (['payroll', 'manage', 'settings'].includes(page)) { page = 'mark'; setNavActive('mark'); }
   closeSide();
   toast('Owner Mode Closed');
   render();
 }
 function queueVaultSave(onFail) {
   if (!OWNER) return;
-  setSyncing(true);
-  saveQueue = saveQueue.then(async () => {
+  enqueueWrite(async () => {
     const enc = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
     await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
-  }).catch(err => {
-    toast('Sync failed: ' + (err.message || err), 4500);
-    if (onFail) onFail();
-  }).finally(() => setSyncing(false));
+  }, onFail);
 }
 
 function openOwnerModal() {
@@ -707,7 +770,7 @@ function openOwnerModal() {
   if (!CFG.ownerConfigured) {
     body.innerHTML = `
       <h3>Set Owner Password</h3>
-      <p>Salary &amp; payment details are encrypted with this password. Only someone with this password can view or edit them.</p>
+      <p>Salary, phone editing &amp; payment details are protected by this password.</p>
       <div class="fgrp"><label>Create Secret Password</label><input type="password" id="ownP1" placeholder="Minimum 4 characters" autocomplete="new-password"></div>
       <div class="fgrp"><label>Confirm Password</label><input type="password" id="ownP2" placeholder="Re-enter password" autocomplete="new-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
@@ -719,7 +782,7 @@ function openOwnerModal() {
   } else {
     body.innerHTML = `
       <h3>Owner Access</h3>
-      <p>Enter password to access Salary Payroll, Employee Salaries, and Settings.</p>
+      <p>Enter password to unlock Salary Payroll, Edit/Delete Staff, and Settings.</p>
       <div class="fgrp"><label>Password</label><input type="password" id="ownPass" placeholder="Enter password" autocomplete="current-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
         <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
@@ -729,7 +792,7 @@ function openOwnerModal() {
     $('#ownPass').onkeydown = e => { if (e.key === 'Enter') doUnlockOwner(); };
   }
   $('#ownerModal').classList.add('open');
-  setTimeout(() => { const i = body.querySelector('input'); if (i) i.focus(); }, 60);
+  setTimeout(() => { const i = body.querySelector('input'); if (i) i.focus(); }, 50);
 }
 function closeOwnerModal() { $('#ownerModal').classList.remove('open'); }
 
@@ -751,7 +814,7 @@ async function doSetupOwner() {
     refreshOwnerUI();
     closeOwnerModal();
     toast('Owner Mode Active');
-    page = 'emps'; setNavActive('emps'); render();
+    page = 'manage'; setNavActive('manage'); render();
   } catch (e) {
     toast('Error: ' + (e.message || e), 5000);
     btn.disabled = false; btn.textContent = 'Set & Enter';
@@ -779,7 +842,7 @@ async function doUnlockOwner() {
   }
 }
 
-/* ---------- Navigation, Auto-Current-Date & Fast Boot ---------- */
+/* ---------- Navigation, Auto-Current-Date & Instant Boot ---------- */
 function setNavActive(pg) {
   document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === pg));
 }
@@ -794,6 +857,7 @@ function applyCfg(data, keepSel) {
   CFG.att = CFG.att || {};
   CFG.advances = CFG.advances || [];
   CFG.statuses = (CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday']).filter(s => s !== 'Skip');
+  normalizeEmployees();
 
   if (!keepSel || !userPickedDate || !selDate || selDate > nowIso) {
     selDate = nowIso;
@@ -821,9 +885,11 @@ function checkDayRollover() {
 }
 
 async function syncServer(force) {
+  if (pendingWrites > 0 && !force) return; // Don't overwrite pending optimistic writes
   setSyncing(true);
   try {
     const fresh = await apiGet(force ? { action: 'init', force: '1' } : { action: 'init' });
+    if (pendingWrites > 0 && !force) return;
     const had = !!CFG;
     const prevSig = lastCfgSig;
     applyCfg(fresh, had);
@@ -842,7 +908,7 @@ async function syncServer(force) {
 function boot() {
   document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
     const pg = b.dataset.page;
-    if (['payroll', 'settings'].includes(pg) && !OWNER) { openOwnerModal(); return; }
+    if (['payroll', 'manage', 'settings'].includes(pg) && !OWNER) { openOwnerModal(); return; }
     page = pg; repEmpId = null;
     if (pg === 'mark') { selDate = localTodayIso(); userPickedDate = false; }
     setNavActive(pg);
@@ -872,26 +938,31 @@ function boot() {
 function render() {
   refreshOwnerUI();
   if (page === 'mark') return renderMark();
-  if (page === 'month') return renderFullMonth();
   if (page === 'adv') return renderStaffAdvances();
+  if (page === 'addemp') return renderAddEmp();
   if (page === 'cal') return renderCalendar();
   if (page === 'rep') return renderAttReports();
-  if (page === 'emps') return renderManageEmps();
   if (page === 'dir') return renderDirectory();
   if (page === 'payroll') return OWNER ? renderPayroll() : renderMark();
+  if (page === 'manage') return OWNER ? renderOwnerManageEmps() : renderMark();
   if (page === 'settings') return OWNER ? renderSettings() : renderMark();
 }
 
-/* ---------- Shared Advance Helpers (Sentence Case Notes) ---------- */
+/* ---------- Shared Advance Helpers (Instant Optimistic) ---------- */
 function getCombinedAdvances(ym, includeLegacyVault) {
   const sheetList = (CFG.advances || []).map(a => ({ ...a, src: 'sheet' }));
   const legacyList = (includeLegacyVault && OWNER && Array.isArray(OWNER.vault._advances))
     ? OWNER.vault._advances.map(a => ({ ...a, src: 'vault' }))
     : [];
-  const all = sheetList.concat(legacyList);
-  return all
+  const empById = {}; (CFG.employees || []).forEach(e => empById[e.id] = e);
+  return sheetList.concat(legacyList)
     .filter(a => !ym || String(a.date || '').slice(0, 7) === ym)
-    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+    .sort((a, b) => {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      const an = ((empById[a.empId] && empById[a.empId].name) || a.name || '').toLowerCase();
+      const bn = ((empById[b.empId] && empById[b.empId].name) || b.name || '').toLowerCase();
+      return an.localeCompare(bn, 'en');
+    });
 }
 
 function submitAdvanceForm(empId, dateStr, amtRaw, noteRaw, onDone) {
@@ -915,16 +986,13 @@ function submitAdvanceForm(empId, dateStr, amtRaw, noteRaw, onDone) {
   toast('Advance Saved');
   if (onDone) onDone(adv);
 
-  setSyncing(true);
-  saveQueue = saveQueue.then(() =>
-    apiPost({ action: 'saveAdvance', id: adv.id, empId, date, amount: adv.amount, note: adv.note })
-      .catch(err => {
-        CFG.advances = (CFG.advances || []).filter(x => x.id !== adv.id);
-        saveLocal();
-        toast('Advance save failed: ' + (err.message || err), 5000);
-        render();
-      })
-      .finally(() => setSyncing(false))
+  enqueueWrite(
+    () => apiPost({ action: 'saveAdvance', id: adv.id, empId, date, amount: adv.amount, note: adv.note }),
+    () => {
+      CFG.advances = (CFG.advances || []).filter(x => x.id !== adv.id);
+      saveLocal();
+      render();
+    }
   );
 }
 
@@ -945,16 +1013,9 @@ function ownerDeleteAdvance(advId, src) {
   toast('Advance Removed');
   render();
 
-  setSyncing(true);
-  saveQueue = saveQueue.then(() =>
-    apiPost({ action: 'deleteAdvance', authToken: OWNER.authToken, id: advId })
-      .catch(err => {
-        CFG.advances = backup;
-        saveLocal();
-        toast('Delete failed: ' + (err.message || err), 5000);
-        render();
-      })
-      .finally(() => setSyncing(false))
+  enqueueWrite(
+    () => apiPost({ action: 'deleteAdvance', authToken: OWNER.authToken, id: advId }),
+    () => { CFG.advances = backup; saveLocal(); render(); }
   );
 }
 
@@ -1105,13 +1166,34 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
 function activeEmps() { return CFG.employees.filter(e => e.status === 'Active'); }
 
 /* =============================================================
-   1. MARK ATTENDANCE (ALL STAFF DAILY — AUTO SHIFT & HALF-DAY)
+   1. MARK ATTENDANCE (ALL STAFF + FULL MONTH COMBINED)
    ============================================================= */
 function renderMark() {
   const nowIso = localTodayIso();
   CFG.today = nowIso;
   if (!userPickedDate || !selDate || selDate > nowIso) selDate = nowIso;
-  const ds = selDate;
+  if (markMode !== 'bulk' && markMode !== 'month') markMode = 'bulk';
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Mark Attendance</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="modes">
+    <button class="mbtn${markMode === 'bulk' ? ' active' : ''}" data-m="bulk">All Staff</button>
+    <button class="mbtn${markMode === 'month' ? ' active' : ''}" data-m="month">Full Month</button>
+  </div>
+  <div id="markArea"></div>`;
+
+  $('#refBtn').onclick = () => syncServer(true);
+  document.querySelectorAll('.modes .mbtn').forEach(b => b.onclick = () => { markMode = b.dataset.m; renderMark(); });
+
+  if (markMode === 'month') renderBulkMonth();
+  else renderBulkDaily();
+}
+
+function renderBulkDaily() {
+  const nowIso = localTodayIso();
+  CFG.today = nowIso;
+  const ds = (selDate && selDate <= nowIso) ? selDate : nowIso;
+  selDate = ds;
   const def = smartDefaultStatus(ds);
   const emps = activeEmps();
   const empById = {}; emps.forEach(e => empById[e.id] = e);
@@ -1122,17 +1204,16 @@ function renderMark() {
   unmarked.forEach(e => { bulkDailyMap[e.id] = def.status; });
 
   const rowSubHtml = (e, st) => {
-    const base = `${esc(e.id)}${e.role ? ' · ' + esc(e.role) : ''}`;
-    if (st === 'Half Day') return `${base} · <span class="hdtag">Half: ${esc(halfShiftText(e))}</span>`;
-    return `${base} · ${esc(shiftText(e))}`;
+    const rolePart = e.role ? esc(e.role) + ' · ' : '';
+    if (st === 'Half Day') return `${rolePart}<span class="hdtag">Half: ${esc(halfShiftText(e))}</span>`;
+    return `${rolePart}${esc(shiftText(e))}`;
   };
 
-  $('#main').innerHTML = `
-  <div class="bar"><h2>Mark Attendance</h2><button class="ghost" id="refBtn">Sync</button></div>
+  $('#markArea').innerHTML = `
   <div class="card">
     <div class="grid2">
       <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('bdDate', 'bdDatePick', ds, nowIso)}</div>
-      ${unmarked.length ? `<div><label>Search Employee (toggle Absent / Half Day / Leave)</label><input type="text" id="bdSearch" placeholder="Type name, ID or role..."></div>` : ''}
+      ${unmarked.length ? `<div><label>Search Employee (toggle Absent / Half Day / Leave)</label><input type="text" id="bdSearch" placeholder="Type name or role..."></div>` : ''}
     </div>
 
     ${unmarked.length ? `
@@ -1147,9 +1228,9 @@ function renderMark() {
     <div class="bulklist" id="bdList">
       ${unmarked.map(e => {
         const st = bulkDailyMap[e.id];
-        const searchKey = (e.name + ' ' + e.id + ' ' + (e.role || '')).toLowerCase();
+        const searchKey = (e.name + ' ' + (e.role || '') + ' ' + (isDupName(e) ? e.id : '')).toLowerCase();
         return `<div class="bulkrow" data-eid="${esc(e.id)}" data-q="${esc(searchKey)}">
-          <div class="bulkinfo"><b>${esc(e.name)}</b><small class="rsub">${rowSubHtml(e, st)}</small></div>
+          <div class="bulkinfo">${empNameHtml(e)}<small class="rsub">${rowSubHtml(e, st)}</small></div>
           <div class="qst">
             ${QUICK_STS.map(q => `<button type="button" class="qbtn${st === q.s ? ' on-' + q.s.replace(/\s/g,'') : ''}" data-st="${q.s}">${q.lbl}</button>`).join('')}
           </div>
@@ -1166,11 +1247,10 @@ function renderMark() {
   </div>
   <div id="attDash"></div>`;
 
-  $('#refBtn').onclick = () => syncServer(true);
   bindDateField('bdDate', 'bdDatePick', iso => {
     selDate = iso;
     userPickedDate = (iso !== localTodayIso());
-    renderMark();
+    renderBulkDaily();
   }, nowIso);
 
   const refreshBdSummary = () => {
@@ -1253,31 +1333,25 @@ function saveBulkDaily(ds, holName) {
   if (!payloadEntries.length) return toast('Nothing new to save.');
   saveLocal(); updateAppBadge();
   toast(`Saved attendance for ${payloadEntries.length} staff`);
-  renderMark();
+  renderBulkDaily();
 
-  setSyncing(true);
-  saveQueue = saveQueue.then(() =>
-    apiPost({ action: 'saveAttendanceBulk', entries: payloadEntries })
-      .then(res => {
-        if (res && Array.isArray(res.entries)) {
-          res.entries.forEach(item => { CFG.att[item.empId] = CFG.att[item.empId] || {}; CFG.att[item.empId][item.date] = item.entry; });
-          saveLocal(); updateAppBadge();
-        }
-      })
-      .catch(err => {
-        optimisticBackup.forEach(x => { if (CFG.att[x.empId]) delete CFG.att[x.empId][x.date]; });
+  enqueueWrite(
+    async () => {
+      const res = await apiPost({ action: 'saveAttendanceBulk', entries: payloadEntries });
+      if (res && Array.isArray(res.entries)) {
+        res.entries.forEach(item => { CFG.att[item.empId] = CFG.att[item.empId] || {}; CFG.att[item.empId][item.date] = item.entry; });
         saveLocal(); updateAppBadge();
-        toast('Bulk save failed: ' + (err.message || err), 5000);
-        if (page === 'mark') renderMark();
-      })
-      .finally(() => setSyncing(false))
+      }
+    },
+    () => {
+      optimisticBackup.forEach(x => { if (CFG.att[x.empId]) delete CFG.att[x.empId][x.date]; });
+      saveLocal(); updateAppBadge();
+      if (page === 'mark') renderMark();
+    }
   );
 }
 
-/* =============================================================
-   2. FULL MONTH (SIDEBAR MENU TAB)
-   ============================================================= */
-function renderFullMonth() {
+function renderBulkMonth() {
   const nowIso = localTodayIso();
   CFG.today = nowIso;
   const ym = window._ym || ymNow();
@@ -1315,11 +1389,10 @@ function renderFullMonth() {
     return base;
   };
 
-  $('#main').innerHTML = `
-  <div class="bar"><h2>Full Month</h2><button class="ghost" id="refBtn">Sync</button></div>
+  $('#markArea').innerHTML = `
   <div class="card">
     <div class="grid2">
-      <div><label>Employee</label><select id="bmEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
+      <div><label>Employee</label><select id="bmEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(empLabel(e))}${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
       <div><label>Month</label><input type="month" id="bmYm" value="${ym}" max="${ymNow()}"></div>
       <div><label>Shift Check-In</label><input type="time" id="bmCi" value="${minVal(er.start)}"></div>
       <div><label>Shift Check-Out</label><input type="time" id="bmCo" value="${minVal(er.end)}"></div>
@@ -1354,9 +1427,8 @@ function renderFullMonth() {
     : `<div class="warn" style="margin-top:12px">No employees found yet.</div>`}
   </div>`;
 
-  $('#refBtn').onclick = () => syncServer(true);
-  $('#bmEmp').onchange = () => { selEmp = $('#bmEmp').value; renderFullMonth(); };
-  $('#bmYm').onchange = () => { window._ym = $('#bmYm').value; renderFullMonth(); };
+  $('#bmEmp').onchange = () => { selEmp = $('#bmEmp').value; renderBulkMonth(); };
+  $('#bmYm').onchange = () => { window._ym = $('#bmYm').value; renderBulkMonth(); };
 
   const dayByDs = {}; unmarkedDays.forEach(d => dayByDs[d.date] = d);
   const refreshHalfHints = () => {
@@ -1446,28 +1518,25 @@ function saveBulkMonth(emp, unmarkedDays) {
   if (!payloadEntries.length) return toast('Nothing new to save.');
   saveLocal(); updateAppBadge();
   toast(`${emp.name}: Saved ${payloadEntries.length} days`);
-  renderFullMonth();
+  renderBulkMonth();
 
-  setSyncing(true);
-  saveQueue = saveQueue.then(() =>
-    apiPost({ action: 'saveAttendanceBulk', entries: payloadEntries })
-      .then(res => {
-        if (res && Array.isArray(res.entries)) {
-          res.entries.forEach(item => { CFG.att[item.empId] = CFG.att[item.empId] || {}; CFG.att[item.empId][item.date] = item.entry; });
-          saveLocal(); updateAppBadge();
-        }
-      })
-      .catch(err => {
-        optimisticBackup.forEach(x => { if (CFG.att[x.empId]) delete CFG.att[x.empId][x.date]; });
+  enqueueWrite(
+    async () => {
+      const res = await apiPost({ action: 'saveAttendanceBulk', entries: payloadEntries });
+      if (res && Array.isArray(res.entries)) {
+        res.entries.forEach(item => { CFG.att[item.empId] = CFG.att[item.empId] || {}; CFG.att[item.empId][item.date] = item.entry; });
         saveLocal(); updateAppBadge();
-        toast('Month save failed: ' + (err.message || err), 5000);
-        if (page === 'month') renderFullMonth();
-      })
-      .finally(() => setSyncing(false))
+      }
+    },
+    () => {
+      optimisticBackup.forEach(x => { if (CFG.att[x.empId]) delete CFG.att[x.empId][x.date]; });
+      saveLocal(); updateAppBadge();
+      if (page === 'mark') renderMark();
+    }
   );
 }
 
-/* ---------- Animated Daily Staff Dashboard ---------- */
+/* ---------- Daily Staff Dashboard ---------- */
 function renderDashboard() {
   if (!$('#attDash')) return;
   const ds = selDate || localTodayIso();
@@ -1537,7 +1606,7 @@ function renderDashboard() {
           const rec = (CFG.att[e.id] || {})[ds];
           const timeInfo = (rec && rec.checkIn && rec.checkOut) ? `${rec.checkIn} – ${rec.checkOut}` : shiftText(e);
           return `<div class="emprow" data-eid="${esc(e.id)}" title="Open Full Month for ${esc(e.name)}">
-            <div><b>${esc(e.name)}</b><small>${esc(e.id)} · ${esc(timeInfo)}</small></div>
+            <div>${empNameHtml(e)}<small>${esc(timeInfo)}</small></div>
             <div>${rec ? `<span class="badge ${cls(rec.status)}">${esc(rec.status)}</span>` : `<span class="badge s-NotMarked">Pending</span>`}</div>
           </div>`;
         }).join('') : '<div class="loading" style="padding:16px">No active employees yet.</div>'}
@@ -1553,15 +1622,14 @@ function renderDashboard() {
     el.onclick = () => {
       selEmp = el.dataset.eid;
       window._ym = ds.slice(0, 7);
-      page = 'month';
-      setNavActive('month');
-      render();
+      markMode = 'month';
+      renderMark();
     };
   });
 }
 
 /* =============================================================
-   3. STAFF ADVANCES TAB (STAFF & OWNER — ZERO SALARY INFO)
+   2. STAFF ADVANCES TAB
    ============================================================= */
 function renderStaffAdvances() {
   const nowIso = localTodayIso();
@@ -1574,7 +1642,7 @@ function renderStaffAdvances() {
   <div class="card">
     <h3>Record Advance</h3>
     <div class="grid3">
-      <div><label>Employee</label><select id="saEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('') : '<option value="">No active employees</option>'}</select></div>
+      <div><label>Employee</label><select id="saEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}">${esc(empLabel(e))}</option>`).join('') : '<option value="">No active employees</option>'}</select></div>
       <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('saDate', 'saDatePick', nowIso, nowIso)}</div>
       <div><label>Amount</label><input type="number" id="saAmt" min="0" step="100" placeholder="0.00"></div>
       <div><label>Remark / Note (optional)</label><input type="text" id="saNote" placeholder="e.g. Cash given for travel"></div>
@@ -1615,9 +1683,10 @@ function drawStaffAdvances() {
     ${list.length ? `<table><thead><tr><th>Date</th><th>Employee</th><th>Note</th><th class="r">Amount</th>${OWNER ? '<th class="r">Action</th>' : ''}</tr></thead><tbody>
       ${list.map(a => {
         const em = empById[a.empId];
+        const dispName = em ? empNameHtml(em) : `<b>${esc(a.name || a.empId)}</b>`;
         return `<tr>
           <td>${dmy(a.date)}</td>
-          <td><b>${esc(em ? em.name : (a.name || a.empId))}</b> <small style="color:var(--mute)">(${esc(a.empId)})</small></td>
+          <td>${dispName}</td>
           <td>${esc(a.note) || '-'}</td>
           <td class="r col-adv"><b>${money(a.amount)}</b></td>
           ${OWNER ? `<td class="r"><button class="danger" data-deladv="${esc(a.id)}" data-src="${a.src}" style="padding:4px 9px;font-size:11.5px">Delete</button></td>` : ''}
@@ -1635,7 +1704,106 @@ function drawStaffAdvances() {
 }
 
 /* =============================================================
-   4. ATTENDANCE CALENDAR (ET BADGE, NO SALARY)
+   3. ADD NEW EMP (ADD-ONLY FORM — NO STATS, NO LIST, NO EDIT)
+   ============================================================= */
+function renderAddEmp() {
+  const nowIso = localTodayIso();
+  const isOwner = !!OWNER;
+  const defStart = minVal(CFG.rules.start);
+  const defEnd = minVal(CFG.rules.end);
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Add NEW EMP</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <h3>New Employee Details</h3>
+    <div class="grid3">
+      <div><label>Full Name *</label><input type="text" id="aName" placeholder="e.g. Rahul Sharma"></div>
+      <div><label>Gender *</label><select id="aGen">${GENDERS.map(g => `<option value="${g}">${g}</option>`).join('')}</select></div>
+      <div><label>Role / Dept</label><input type="text" id="aRole" placeholder="e.g. Sales, Accounts"></div>
+      <div><label>Shift Start *</label><input type="time" id="aStart" value="${defStart}"></div>
+      <div><label>Shift End *</label><input type="time" id="aEnd" value="${defEnd}"></div>
+      <div><label>Joining Date</label>${dateFieldHtml('aJoin', 'aJoinPick', nowIso)}</div>
+      ${isOwner ? `<div><label>Phone (Owner Only)</label><input type="text" id="aPhone" placeholder="Optional"></div>` : ''}
+      ${isOwner ? `<div><label>Monthly Salary (Owner Only)</label><input type="number" id="aSal" min="0" step="100" placeholder="0"></div>` : ''}
+    </div>
+    <div class="btnrow">
+      <button class="primary" id="addEmpGo">Add Employee</button>
+    </div>
+  </div>`;
+
+  bindDateField('aJoin', 'aJoinPick');
+  bindCaseFormat('aName', toProperCase);
+  bindCaseFormat('aRole', toProperCase);
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#addEmpGo').onclick = doAddNewEmp;
+}
+
+function doAddNewEmp() {
+  const name = toProperCase($('#aName').value);
+  const gender = $('#aGen').value;
+  const role = toProperCase($('#aRole').value);
+  const shiftStart = $('#aStart').value;
+  const shiftEnd = $('#aEnd').value;
+  const joiningDate = $('#aJoin').value.trim() ? dmyToIso($('#aJoin').value) : '';
+  const phone = (OWNER && $('#aPhone')) ? $('#aPhone').value.trim() : '';
+  const sal = (OWNER && $('#aSal')) ? Math.max(0, Number($('#aSal').value) || 0) : null;
+
+  if (!name) return toast('Employee Name is required.');
+  if ($('#aJoin').value.trim() && !joiningDate) return toast('Invalid Joining Date (dd/mm/yyyy).');
+
+  // Optimistic instant add (< 3ms)
+  const newId = genClientPuzzleId();
+  const newEmp = {
+    id: newId, name, gender, role, phone, joiningDate, status: 'Active', exitDate: '',
+    shiftStart: toMin(shiftStart), shiftEnd: toMin(shiftEnd)
+  };
+  CFG.employees.push(newEmp);
+  normalizeEmployees();
+  if (OWNER && sal !== null) OWNER.vault[newId] = { salary: sal };
+  saveLocal();
+  updateAppBadge();
+  toast(`${name} added`);
+  renderAddEmp();
+
+  enqueueWrite(
+    async () => {
+      const payload = {
+        action: 'saveEmployee', isNew: true, id: newId,
+        name, gender, role, phone, shiftStart, shiftEnd, joiningDate, status: 'Active'
+      };
+      if (OWNER) {
+        payload.authToken = OWNER.authToken;
+        if (sal !== null) payload.vault = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
+      }
+      const res = await apiPost(payload);
+      if (res && res.employee && res.employee.id !== newId) {
+        // Handle rare server ID remap
+        const realId = res.employee.id;
+        const idx = CFG.employees.findIndex(x => x.id === newId);
+        if (idx >= 0) CFG.employees[idx] = res.employee;
+        if (OWNER && OWNER.vault[newId]) {
+          OWNER.vault[realId] = OWNER.vault[newId];
+          delete OWNER.vault[newId];
+          const enc = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
+          await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
+        }
+        normalizeEmployees();
+        saveLocal();
+      }
+    },
+    () => {
+      CFG.employees = CFG.employees.filter(e => e.id !== newId);
+      if (OWNER) delete OWNER.vault[newId];
+      normalizeEmployees();
+      saveLocal();
+      updateAppBadge();
+      render();
+    }
+  );
+}
+
+/* =============================================================
+   4. ATTENDANCE CALENDAR
    ============================================================= */
 function renderCalendar() {
   CFG.today = localTodayIso();
@@ -1650,7 +1818,7 @@ function renderCalendar() {
   <div class="card">
     <div class="caltop">
       <div class="calfilters">
-        <div><label>Employee</label><select id="calEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
+        <div><label>Employee</label><select id="calEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(empLabel(e))}${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
         <div><label>Month</label><input type="month" id="calYm" value="${ym}"></div>
       </div>
       <div id="calAction"></div>
@@ -1704,8 +1872,9 @@ function updateCalFooter(r) {
     $('#calJumpBtn').onclick = () => {
       selEmp = r.emp.id;
       window._ym = d.date.slice(0, 7);
-      page = 'month';
-      setNavActive('month');
+      markMode = 'month';
+      page = 'mark';
+      setNavActive('mark');
       render();
     };
   }
@@ -1739,7 +1908,7 @@ function updateCalFooter(r) {
 }
 
 /* =============================================================
-   5. ATTENDANCE REPORTS (NO SALARY DATA)
+   5. ATTENDANCE REPORTS (ALPHABETICAL, DUPLICATE-ONLY ID)
    ============================================================= */
 function renderAttReports() {
   CFG.today = localTodayIso();
@@ -1765,7 +1934,7 @@ function drawAttReports() {
       detailHtml = `
       <div class="card">
         <div class="bar" style="margin-bottom:8px">
-          <h3 style="margin:0">${esc(det.emp.name)} (${esc(det.emp.id)}) · ${esc(shiftText(det.emp))} · Daily Log</h3>
+          <h3 style="margin:0">${esc(empLabel(det.emp))} · ${esc(shiftText(det.emp))} · Daily Log</h3>
           <button class="ghost" id="closeLogBtn">Close</button>
         </div>
         <div class="scroll"><table><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check-In</th><th>Check-Out</th><th>Late</th><th>Remark</th></tr></thead><tbody>
@@ -1787,7 +1956,7 @@ function drawAttReports() {
       <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th><th class="r">Worked</th>
     </tr></thead><tbody>
       ${rows.map(x => `<tr class="clickrow" data-eid="${esc(x.emp.id)}">
-        <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)}${x.unmarked ? ` · <span style="color:#b27400">${x.unmarked} unmarked</span>` : ''}</small></td>
+        <td>${empNameHtml(x.emp)}${x.unmarked ? `<br><small style="color:#b27400">${x.unmarked} unmarked</small>` : ''}</td>
         <td style="white-space:nowrap;font-size:12px">${esc(shiftText(x.emp))}</td>
         <td class="r col-p">${x.counts['Present']}</td><td class="r col-a">${x.counts['Absent']}</td>
         <td class="r col-hd">${x.counts['Half Day']}</td><td class="r col-pl">${x.counts['Paid Leave']}</td>
@@ -1806,7 +1975,7 @@ function drawAttReports() {
 }
 
 /* =============================================================
-   6. EMPLOYEE DIRECTORY (TOTAL COUNT, GENDER & TENURE — NO SALARY)
+   6. EMPLOYEE DIRECTORY (ALPHABETICAL, TOTAL, GENDER & TENURE)
    ============================================================= */
 function renderDirectory() {
   const todayIso = localTodayIso();
@@ -1822,10 +1991,9 @@ function renderDirectory() {
     ${st.other ? `<div class="stat"><span>Other</span><b style="color:#6b21a8">${st.other}</b></div>` : ''}
   </div>
   <div class="card scroll">
-    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Phone</th><th>Status</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Phone</th><th>Status</th></tr></thead><tbody>
       ${CFG.employees.map(e => `<tr>
-        <td><b>${esc(e.id)}</b></td>
-        <td><b>${esc(e.name)}</b></td>
+        <td>${empNameHtml(e)}</td>
         <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
         <td>${esc(e.role) || '-'}</td>
         <td style="white-space:nowrap">${esc(shiftText(e))}</td>
@@ -1839,186 +2007,7 @@ function renderDirectory() {
 }
 
 /* =============================================================
-   7. STAFF & OWNER: MANAGE EMPLOYEES (SALARY & DELETE OWNER-ONLY)
-   ============================================================= */
-let editEmpId = '';
-function renderManageEmps() {
-  const nowIso = localTodayIso();
-  const isOwner = !!OWNER;
-  const st = empStatsSummary(CFG.employees);
-  const cur = editEmpId ? CFG.employees.find(e => e.id === editEmpId) : null;
-  const curSal = (isOwner && cur) ? Number((OWNER.vault[cur.id] && OWNER.vault[cur.id].salary) || 0) : '';
-  const defStart = cur ? minVal(empShift(cur).start) : minVal(CFG.rules.start);
-  const defEnd = cur ? minVal(empShift(cur).end) : minVal(CFG.rules.end);
-
-  $('#main').innerHTML = `
-  <div class="bar"><h2>Manage Employees${isOwner ? ' <span class="ownerchip">Owner Mode</span>' : ''}</h2><button class="ghost" id="refBtn">Sync</button></div>
-  <div class="stats">
-    <div class="stat big"><span>Total Employees</span><b>${st.total}</b></div>
-    <div class="stat"><span>Active</span><b style="color:#15803d">${st.active}</b></div>
-    <div class="stat"><span>Left</span><b style="color:#b91c1c">${st.left}</b></div>
-    <div class="stat"><span>Male</span><b style="color:#1e40af">${st.male}</b></div>
-    <div class="stat"><span>Female</span><b style="color:#9d174d">${st.female}</b></div>
-    ${st.other ? `<div class="stat"><span>Other</span><b style="color:#6b21a8">${st.other}</b></div>` : ''}
-  </div>
-  <div class="card">
-    <h3>${cur ? 'Edit Employee: ' + esc(cur.name) + ' (' + esc(cur.id) + ')' : 'Add New Employee'}</h3>
-    <div class="grid3">
-      <div><label>Full Name *</label><input type="text" id="eName" value="${cur ? esc(cur.name) : ''}" placeholder="e.g. Rahul Sharma"></div>
-      <div><label>Gender *</label><select id="eGen">${GENDERS.map(g => `<option value="${g}"${(cur ? cur.gender : 'Male') === g ? ' selected' : ''}>${g}</option>`).join('')}</select></div>
-      <div><label>Role / Dept</label><input type="text" id="eRole" value="${cur ? esc(cur.role) : ''}" placeholder="e.g. Sales, Accounts"></div>
-      <div><label>Phone</label><input type="text" id="ePhone" value="${cur ? esc(cur.phone) : ''}" placeholder="Optional"></div>
-      <div><label>Shift Start *</label><input type="time" id="eStart" value="${defStart}"></div>
-      <div><label>Shift End *</label><input type="time" id="eEnd" value="${defEnd}"></div>
-      ${isOwner ? `<div><label>Monthly Salary (Owner Only)</label><input type="number" id="eSal" min="0" step="100" value="${curSal}" placeholder="0"></div>` : ''}
-      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur ? cur.joiningDate : nowIso)}</div>
-      <div><label>Status</label><select id="eSt"><option value="Active"${!cur || cur.status === 'Active' ? ' selected' : ''}>Active</option><option value="Left"${cur && cur.status === 'Left' ? ' selected' : ''}>Left</option></select></div>
-      <div><label>Exit Date (if Left)</label>${dateFieldHtml('eExit', 'eExitPick', cur && cur.exitDate ? cur.exitDate : '')}</div>
-    </div>
-    <div class="btnrow">
-      <button class="primary" id="saveEmpBtn">${cur ? 'Update Employee' : 'Add Employee'}</button>
-      ${cur ? `<button class="ghost" id="cancelEditBtn">Cancel Edit</button>` : ''}
-    </div>
-  </div>
-
-  <div class="card scroll">
-    <h3>All Employees (${CFG.employees.length})</h3>
-    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Status</th>${isOwner ? '<th class="r">Salary</th>' : ''}<th class="r">Actions</th></tr></thead><tbody>
-      ${CFG.employees.map(e => {
-        const sal = isOwner ? Number((OWNER.vault[e.id] && OWNER.vault[e.id].salary) || 0) : 0;
-        return `<tr>
-          <td><b>${esc(e.id)}</b></td>
-          <td><b>${esc(e.name)}</b></td>
-          <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
-          <td>${esc(e.role) || '-'}</td>
-          <td style="white-space:nowrap">${esc(shiftText(e))}<br><small style="color:#b45309">Half: ${esc(halfShiftText(e))}</small></td>
-          <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, nowIso)}</b>${e.joiningDate ? `<br><small style="color:var(--mute)">${dmy(e.joiningDate)}</small>` : ''}</td>
-          <td><span class="badge s-${e.status}">${e.status}</span></td>
-          ${isOwner ? `<td class="r"><b>${money(sal)}</b></td>` : ''}
-          <td class="r" style="white-space:nowrap">
-            <button class="ghost" data-edit="${esc(e.id)}" style="padding:5px 9px;font-size:12px">Edit</button>
-            ${isOwner ? `<button class="danger" data-del="${esc(e.id)}" style="padding:5px 9px;font-size:12px;margin-left:4px">Delete</button>` : ''}
-          </td>
-        </tr>`;
-      }).join('')}
-    </tbody></table>` : '<div class="loading">No employees added yet.</div>'}
-  </div>`;
-
-  bindDateField('eJoin', 'eJoinPick');
-  bindDateField('eExit', 'eExitPick');
-  bindCaseFormat('eName', toProperCase);
-  bindCaseFormat('eRole', toProperCase);
-  $('#refBtn').onclick = () => syncServer(true);
-  $('#saveEmpBtn').onclick = doSaveEmployee;
-  if ($('#cancelEditBtn')) $('#cancelEditBtn').onclick = () => { editEmpId = ''; renderManageEmps(); };
-  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editEmpId = b.dataset.edit; renderManageEmps(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  if (isOwner) document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => promptDeleteEmp(b.dataset.del));
-}
-
-async function doSaveEmployee() {
-  const name = toProperCase($('#eName').value);
-  const gender = $('#eGen').value;
-  const role = toProperCase($('#eRole').value);
-  const phone = $('#ePhone').value.trim();
-  const shiftStart = $('#eStart').value;
-  const shiftEnd = $('#eEnd').value;
-  const joiningDate = $('#eJoin').value.trim() ? dmyToIso($('#eJoin').value) : '';
-  const status = $('#eSt').value;
-  const exitDate = (status === 'Left' && $('#eExit').value.trim()) ? dmyToIso($('#eExit').value) : '';
-  const sal = OWNER && $('#eSal') ? Math.max(0, Number($('#eSal').value) || 0) : null;
-
-  if (!name) return toast('Employee Name is required.');
-  if ($('#eJoin').value.trim() && !joiningDate) return toast('Invalid Joining Date (dd/mm/yyyy).');
-
-  const btn = $('#saveEmpBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  try {
-    const payload = {
-      action: 'saveEmployee',
-      id: editEmpId, name, gender, role, phone, shiftStart, shiftEnd, joiningDate, status, exitDate
-    };
-    if (OWNER && editEmpId && sal !== null) {
-      OWNER.vault[editEmpId] = { salary: sal };
-      payload.authToken = OWNER.authToken;
-      payload.vault = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
-    }
-
-    const res = await apiPost(payload);
-    const emp = res.employee;
-    if (OWNER && !editEmpId && sal !== null) {
-      OWNER.vault[emp.id] = { salary: sal };
-      queueVaultSave();
-    }
-
-    const idx = CFG.employees.findIndex(x => x.id === emp.id);
-    if (idx >= 0) CFG.employees[idx] = emp;
-    else CFG.employees.push(emp);
-    saveLocal();
-    updateAppBadge();
-    editEmpId = '';
-    toast(OWNER ? 'Employee, Shift & Salary Saved' : 'Employee Details Saved');
-    renderManageEmps();
-  } catch (e) {
-    toast('Error: ' + (e.message || e), 5000);
-    btn.disabled = false; btn.textContent = editEmpId ? 'Update Employee' : 'Add Employee';
-  }
-}
-
-function promptDeleteEmp(empId) {
-  if (!OWNER) return;
-  const emp = CFG.employees.find(e => e.id === empId);
-  if (!emp) return;
-  const attCount = Object.keys(CFG.att[empId] || {}).length;
-  const advCount = getCombinedAdvances(null, true).filter(a => a.empId === empId).length;
-  const body = $('#ownerModalBody');
-  body.innerHTML = `
-    <h3>Delete ${esc(emp.name)} (${esc(emp.id)})?</h3>
-    <div class="delbox">
-      <b>Complete Data Removal:</b><br>
-      • Employee profile (Google Sheet)<br>
-      • Encrypted salary &amp; paid status (Owner Vault)<br>
-      • ${attCount} attendance &amp; ${advCount} advance records (if checked below)
-    </div>
-    <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--ink);cursor:pointer">
-      <input type="checkbox" id="delAttChk" checked style="width:auto"> Delete all attendance &amp; advance history too (Complete Wipe)
-    </label>
-    <div class="btnrow" style="justify-content:flex-end">
-      <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
-      <button class="danger" id="confirmDelBtn">Delete Complete Data</button>
-    </div>`;
-  $('#ownerModal').classList.add('open');
-  $('#confirmDelBtn').onclick = async () => {
-    const delAtt = $('#delAttChk').checked;
-    const btn = $('#confirmDelBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
-    try {
-      delete OWNER.vault[empId];
-      if (delAtt) {
-        OWNER.vault._advances = (OWNER.vault._advances || []).filter(a => a.empId !== empId);
-        if (OWNER.vault._paid) Object.keys(OWNER.vault._paid).forEach(ym => { delete OWNER.vault._paid[ym][empId]; });
-      }
-      const enc = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
-      await apiPost({ action: 'deleteEmployee', authToken: OWNER.authToken, empId, deleteAttendance: delAtt, vault: enc });
-      CFG.employees = CFG.employees.filter(e => e.id !== empId);
-      if (delAtt) {
-        delete CFG.att[empId];
-        CFG.advances = (CFG.advances || []).filter(a => a.empId !== empId);
-      }
-      if (selEmp === empId) selEmp = '';
-      if (repEmpId === empId) repEmpId = null;
-      if (editEmpId === empId) editEmpId = '';
-      saveLocal();
-      updateAppBadge();
-      closeOwnerModal();
-      toast(delAtt ? 'Employee & complete history deleted' : 'Employee deleted');
-      renderManageEmps();
-    } catch (e) {
-      toast('Delete failed: ' + (e.message || e), 5000);
-      btn.disabled = false; btn.textContent = 'Delete Complete Data';
-    }
-  };
-}
-
-/* =============================================================
-   8. OWNER ONLY: SALARY & PAYROLL (CLEAN, NO DUPLICATE ADVANCE SECTION)
+   7. OWNER ONLY: SALARY & PAYROLL (CLEAN, NO ADVANCE SECTIONS)
    ============================================================= */
 function renderPayroll() {
   const nowIso = localTodayIso();
@@ -2091,7 +2080,7 @@ function drawPayroll() {
       <th class="r col-et">ET Pay</th><th class="r col-adv">Advance</th><th class="r">Net Payable</th><th class="r">Payment</th>
     </tr></thead><tbody>
       ${rows.map(x => `<tr class="${x.paidRec ? 'paidrow' : ''}">
-        <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)} · ${esc(shiftText(x.emp))}</small></td>
+        <td>${empNameHtml(x.emp)}<br><small style="color:var(--mute)">${esc(shiftText(x.emp))}</small></td>
         <td class="r"><b>${money(x.salary)}</b></td>
         <td class="r col-p">${x.counts['Present']}</td>
         <td class="r col-a">${x.counts['Absent']}</td>
@@ -2110,12 +2099,207 @@ function drawPayroll() {
         </td>
       </tr>`).join('')}
       <tr><td colspan="9"><b>Total</b></td><td class="r col-adv"><b>-${money(totalAdv)}</b></td><td class="r"><b>${money(totalNet)}</b></td><td class="r"><b style="color:#15803d">${paidRows.length}/${rows.length} Paid</b></td></tr>
-    </tbody></table>` : '<div class="loading">No employees yet. Add employees in Manage Employees.</div>'}
+    </tbody></table>` : '<div class="loading">No employees yet.</div>'}
   </div>`;
 
   document.querySelectorAll('#payOut [data-payeid]').forEach(b => {
     b.onclick = () => toggleSalaryPaid(b.dataset.payeid, ym, Number(b.dataset.amt) || 0);
   });
+}
+
+/* =============================================================
+   8. OWNER ONLY: EDIT / DELETE STAFF (PHONE, SALARY, SHIFT, STATUS)
+   ============================================================= */
+let editEmpId = '';
+function renderOwnerManageEmps() {
+  const nowIso = localTodayIso();
+  const cur = editEmpId ? CFG.employees.find(e => e.id === editEmpId) : null;
+  const curSal = cur ? Number((OWNER.vault[cur.id] && OWNER.vault[cur.id].salary) || 0) : '';
+  const defStart = cur ? minVal(empShift(cur).start) : minVal(CFG.rules.start);
+  const defEnd = cur ? minVal(empShift(cur).end) : minVal(CFG.rules.end);
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Edit / Delete Staff <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
+  ${cur ? `
+  <div class="card">
+    <h3>Editing: ${esc(empLabel(cur))}</h3>
+    <div class="grid3">
+      <div><label>Full Name *</label><input type="text" id="eName" value="${esc(cur.name)}"></div>
+      <div><label>Gender *</label><select id="eGen">${GENDERS.map(g => `<option value="${g}"${cur.gender === g ? ' selected' : ''}>${g}</option>`).join('')}</select></div>
+      <div><label>Role / Dept</label><input type="text" id="eRole" value="${esc(cur.role)}"></div>
+      <div><label>Phone (Owner Only)</label><input type="text" id="ePhone" value="${esc(cur.phone)}" placeholder="Optional"></div>
+      <div><label>Shift Start *</label><input type="time" id="eStart" value="${defStart}"></div>
+      <div><label>Shift End *</label><input type="time" id="eEnd" value="${defEnd}"></div>
+      <div><label>Monthly Salary (Owner Only)</label><input type="number" id="eSal" min="0" step="100" value="${curSal}" placeholder="0"></div>
+      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur.joiningDate || nowIso)}</div>
+      <div><label>Status</label><select id="eSt"><option value="Active"${cur.status === 'Active' ? ' selected' : ''}>Active</option><option value="Left"${cur.status === 'Left' ? ' selected' : ''}>Left</option></select></div>
+      <div><label>Exit Date (if Left)</label>${dateFieldHtml('eExit', 'eExitPick', cur.exitDate || '')}</div>
+    </div>
+    <div class="btnrow">
+      <button class="primary" id="saveEmpBtn">Update Employee</button>
+      <button class="ghost" id="cancelEditBtn">Cancel</button>
+    </div>
+  </div>` : ''}
+
+  <div class="card scroll">
+    <h3>All Employees (${CFG.employees.length})</h3>
+    ${CFG.employees.length ? `<table><thead><tr><th>Name</th><th>Gender</th><th>Role</th><th>Phone</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
+      ${CFG.employees.map(e => {
+        const sal = Number((OWNER.vault[e.id] && OWNER.vault[e.id].salary) || 0);
+        return `<tr>
+          <td>${empNameHtml(e)}</td>
+          <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
+          <td>${esc(e.role) || '-'}</td>
+          <td style="white-space:nowrap">${esc(e.phone) || '-'}</td>
+          <td style="white-space:nowrap">${esc(shiftText(e))}<br><small style="color:#b45309">Half: ${esc(halfShiftText(e))}</small></td>
+          <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, nowIso)}</b>${e.joiningDate ? `<br><small style="color:var(--mute)">${dmy(e.joiningDate)}</small>` : ''}</td>
+          <td><span class="badge s-${e.status}">${e.status}</span></td>
+          <td class="r"><b>${money(sal)}</b></td>
+          <td class="r" style="white-space:nowrap">
+            <button class="ghost" data-edit="${esc(e.id)}" style="padding:5px 9px;font-size:12px">Edit</button>
+            <button class="danger" data-del="${esc(e.id)}" style="padding:5px 9px;font-size:12px;margin-left:4px">Delete</button>
+          </td>
+        </tr>`;
+      }).join('')}
+    </tbody></table>` : '<div class="loading">No employees added yet.</div>'}
+  </div>`;
+
+  if (cur) {
+    bindDateField('eJoin', 'eJoinPick');
+    bindDateField('eExit', 'eExitPick');
+    bindCaseFormat('eName', toProperCase);
+    bindCaseFormat('eRole', toProperCase);
+    $('#saveEmpBtn').onclick = doOwnerUpdateEmp;
+    $('#cancelEditBtn').onclick = () => { editEmpId = ''; renderOwnerManageEmps(); };
+  }
+  $('#refBtn').onclick = () => syncServer(true);
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { editEmpId = b.dataset.edit; renderOwnerManageEmps(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => promptDeleteEmp(b.dataset.del));
+}
+
+function doOwnerUpdateEmp() {
+  if (!OWNER || !editEmpId) return;
+  const name = toProperCase($('#eName').value);
+  const gender = $('#eGen').value;
+  const role = toProperCase($('#eRole').value);
+  const phone = $('#ePhone').value.trim();
+  const shiftStart = $('#eStart').value;
+  const shiftEnd = $('#eEnd').value;
+  const joiningDate = $('#eJoin').value.trim() ? dmyToIso($('#eJoin').value) : '';
+  const status = $('#eSt').value;
+  const exitDate = (status === 'Left' && $('#eExit').value.trim()) ? dmyToIso($('#eExit').value) : '';
+  const sal = Math.max(0, Number($('#eSal').value) || 0);
+
+  if (!name) return toast('Employee Name is required.');
+  if ($('#eJoin').value.trim() && !joiningDate) return toast('Invalid Joining Date (dd/mm/yyyy).');
+
+  const targetId = editEmpId;
+  const idx = CFG.employees.findIndex(x => x.id === targetId);
+  if (idx < 0) return;
+
+  const prevEmp = { ...CFG.employees[idx] };
+  const prevVaultRec = OWNER.vault[targetId] ? { ...OWNER.vault[targetId] } : null;
+
+  // Optimistic instant update (< 3ms)
+  CFG.employees[idx] = {
+    id: targetId, name, gender, role, phone, joiningDate, status, exitDate,
+    shiftStart: toMin(shiftStart), shiftEnd: toMin(shiftEnd)
+  };
+  OWNER.vault[targetId] = { salary: sal };
+  normalizeEmployees();
+  saveLocal();
+  updateAppBadge();
+  editEmpId = '';
+  toast('Employee Updated');
+  renderOwnerManageEmps();
+
+  enqueueWrite(
+    async () => {
+      const encVault = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
+      await apiPost({
+        action: 'saveEmployee', isNew: false, authToken: OWNER.authToken,
+        id: targetId, name, gender, role, phone, shiftStart, shiftEnd, joiningDate, status, exitDate,
+        vault: encVault
+      });
+    },
+    () => {
+      const i = CFG.employees.findIndex(x => x.id === targetId);
+      if (i >= 0) CFG.employees[i] = prevEmp;
+      if (prevVaultRec) OWNER.vault[targetId] = prevVaultRec; else delete OWNER.vault[targetId];
+      normalizeEmployees();
+      saveLocal();
+      updateAppBadge();
+      if (page === 'manage') renderOwnerManageEmps();
+    }
+  );
+}
+
+function promptDeleteEmp(empId) {
+  if (!OWNER) return;
+  const emp = CFG.employees.find(e => e.id === empId);
+  if (!emp) return;
+  const attCount = Object.keys(CFG.att[empId] || {}).length;
+  const advCount = getCombinedAdvances(null, true).filter(a => a.empId === empId).length;
+  const body = $('#ownerModalBody');
+  body.innerHTML = `
+    <h3>Delete ${esc(empLabel(emp))}?</h3>
+    <div class="delbox">
+      <b>Complete Data Removal:</b><br>
+      • Employee profile (Google Sheet)<br>
+      • Encrypted salary &amp; paid status (Owner Vault)<br>
+      • ${attCount} attendance &amp; ${advCount} advance records (if checked below)
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--ink);cursor:pointer">
+      <input type="checkbox" id="delAttChk" checked style="width:auto"> Delete all attendance &amp; advance history too (Complete Wipe)
+    </label>
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
+      <button class="danger" id="confirmDelBtn">Delete Complete Data</button>
+    </div>`;
+  $('#ownerModal').classList.add('open');
+  $('#confirmDelBtn').onclick = () => {
+    const delAtt = $('#delAttChk').checked;
+    const backupEmps = CFG.employees.slice();
+    const backupAtt = CFG.att[empId];
+    const backupAdvs = (CFG.advances || []).slice();
+    const backupVault = JSON.parse(JSON.stringify(OWNER.vault));
+
+    // Optimistic instant delete (< 3ms)
+    delete OWNER.vault[empId];
+    if (delAtt) {
+      OWNER.vault._advances = (OWNER.vault._advances || []).filter(a => a.empId !== empId);
+      if (OWNER.vault._paid) Object.keys(OWNER.vault._paid).forEach(ym => { delete OWNER.vault._paid[ym][empId]; });
+      delete CFG.att[empId];
+      CFG.advances = backupAdvs.filter(a => a.empId !== empId);
+    }
+    CFG.employees = backupEmps.filter(e => e.id !== empId);
+    normalizeEmployees();
+    if (selEmp === empId) selEmp = '';
+    if (repEmpId === empId) repEmpId = null;
+    if (editEmpId === empId) editEmpId = '';
+    saveLocal();
+    updateAppBadge();
+    closeOwnerModal();
+    toast(delAtt ? 'Employee & complete history deleted' : 'Employee deleted');
+    renderOwnerManageEmps();
+
+    enqueueWrite(
+      async () => {
+        const enc = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
+        await apiPost({ action: 'deleteEmployee', authToken: OWNER.authToken, empId, deleteAttendance: delAtt, vault: enc });
+      },
+      () => {
+        CFG.employees = backupEmps;
+        if (backupAtt) CFG.att[empId] = backupAtt;
+        CFG.advances = backupAdvs;
+        OWNER.vault = backupVault;
+        normalizeEmployees();
+        saveLocal();
+        updateAppBadge();
+        render();
+      }
+    );
+  };
 }
 
 /* =============================================================
@@ -2181,41 +2365,73 @@ function renderSettings() {
   $('#refBtn').onclick = () => syncServer(true);
   document.querySelectorAll('#cWorkDays input').forEach(ch => ch.onchange = () => ch.parentElement.classList.toggle('on', ch.checked));
   $('#saveSetBtn').onclick = doSaveSettings;
-  $('#addHolBtn').onclick = async () => {
-    const date = dmyToIso($('#hDate').value), name = toProperCase($('#hName').value);
+  $('#addHolBtn').onclick = () => {
+    const date = dmyToIso($('#hDate').value), name = toProperCase($('#hName').value), repeat = $('#hRep').value === 'Yes';
     if (!date || !name) return toast('Enter valid date and holiday name.');
-    try {
-      await apiPost({ action: 'saveHoliday', authToken: OWNER.authToken, date, name, repeat: $('#hRep').value === 'Yes' });
-      toast('Holiday added'); syncServer(true);
-    } catch (e) { toast('Error: ' + e.message, 5000); }
+    const hol = { date, name, repeat };
+    CFG.holidays.push(hol);
+    saveLocal();
+    toast('Holiday Added');
+    renderSettings();
+    enqueueWrite(
+      () => apiPost({ action: 'saveHoliday', authToken: OWNER.authToken, date, name, repeat }),
+      () => { CFG.holidays = CFG.holidays.filter(h => h !== hol); saveLocal(); if (page === 'settings') renderSettings(); }
+    );
   };
-  document.querySelectorAll('[data-delhol]').forEach(b => b.onclick = async () => {
-    const h = CFG.holidays[+b.dataset.delhol]; if (!h) return;
-    try { await apiPost({ action: 'deleteHoliday', authToken: OWNER.authToken, date: h.date, name: h.name }); toast('Holiday removed'); syncServer(true); }
-    catch (e) { toast('Error: ' + e.message, 5000); }
+  document.querySelectorAll('[data-delhol]').forEach(b => b.onclick = () => {
+    const idx = +b.dataset.delhol;
+    const h = CFG.holidays[idx]; if (!h) return;
+    const backup = CFG.holidays.slice();
+    CFG.holidays.splice(idx, 1);
+    saveLocal();
+    toast('Holiday Removed');
+    renderSettings();
+    enqueueWrite(
+      () => apiPost({ action: 'deleteHoliday', authToken: OWNER.authToken, date: h.date, name: h.name }),
+      () => { CFG.holidays = backup; saveLocal(); if (page === 'settings') renderSettings(); }
+    );
   });
   $('#chgPassBtn').onclick = doChangePassword;
 }
 
-async function doSaveSettings() {
+function doSaveSettings() {
   const days = [...document.querySelectorAll('#cWorkDays input:checked')].map(i => i.value);
-  const btn = $('#saveSetBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  try {
-    await apiPost({
-      action: 'saveSettings', authToken: OWNER.authToken,
-      basis: $('#cBasis').value, start: $('#cStart').value, end: $('#cEnd').value,
-      halfIn: $('#cHIn').value, halfOut: $('#cHOut').value,
-      freeLate: $('#cFreeL').value, lateMode: $('#cLMode').value,
-      penaltyPer: $('#cPPer').value, halfFrac: $('#cHFrac').value,
-      plQuota: $('#cPL').value, workingStr: days.join(','),
-      otMult: $('#cOT').value, holidayOT: $('#cHOT').value === 'Yes'
-    });
-    toast('Settings Saved');
-    await syncServer(true);
-  } catch (e) {
-    toast('Error: ' + (e.message || e), 5000);
-    btn.disabled = false; btn.textContent = 'Save Settings';
-  }
+  const workingStr = days.join(',');
+  const prevRules = JSON.parse(JSON.stringify(CFG.rules));
+  const payload = {
+    action: 'saveSettings', authToken: OWNER.authToken,
+    basis: $('#cBasis').value, start: $('#cStart').value, end: $('#cEnd').value,
+    halfIn: $('#cHIn').value, halfOut: $('#cHOut').value,
+    freeLate: $('#cFreeL').value, lateMode: $('#cLMode').value,
+    penaltyPer: $('#cPPer').value, halfFrac: $('#cHFrac').value,
+    plQuota: $('#cPL').value, workingStr,
+    otMult: $('#cOT').value, holidayOT: $('#cHOT').value === 'Yes'
+  };
+
+  // Optimistic instant apply (< 2ms)
+  CFG.rules = {
+    basis: payload.basis,
+    start: toMin(payload.start),
+    end: toMin(payload.end),
+    halfIn: toMin(payload.halfIn),
+    halfOut: toMin(payload.halfOut),
+    freeLate: payload.freeLate === '' ? null : Number(payload.freeLate),
+    lateMode: payload.lateMode,
+    penaltyPer: payload.penaltyPer === '' ? 1 : Number(payload.penaltyPer),
+    halfFrac: payload.halfFrac === '' ? 0.5 : Number(payload.halfFrac),
+    plQuota: payload.plQuota === '' ? null : Number(payload.plQuota),
+    workingStr,
+    working: WEEKDAYS.map(w => days.indexOf(w) >= 0),
+    otMult: payload.otMult === '' ? 1 : Number(payload.otMult),
+    holidayOT: payload.holidayOT
+  };
+  saveLocal();
+  toast('Settings Saved');
+
+  enqueueWrite(
+    () => apiPost(payload),
+    () => { CFG.rules = prevRules; saveLocal(); if (page === 'settings') renderSettings(); }
+  );
 }
 
 async function doChangePassword() {
