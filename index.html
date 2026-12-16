@@ -348,8 +348,8 @@ button.ghost:hover{background:var(--bg-soft)}
 /* ---------- Full-Width Tables ---------- */
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
-th{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:8px 10px;text-align:left;border-bottom:2px solid var(--line);white-space:nowrap}
-td{padding:7.5px 10px;border-bottom:1px solid var(--line)}
+th{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;font-weight:600;padding:8px 8px;text-align:left;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:7.5px 8px;border-bottom:1px solid var(--line)}
 tbody tr:hover td{background:var(--bg-soft)}
 tbody tr.clickrow{cursor:pointer}
 td.r,th.r{text-align:right}
@@ -2073,9 +2073,9 @@ function drawAttReports() {
   <div class="card scroll">
     ${rows.length ? `<table><thead><tr>
       <th>Employee</th><th>Shift</th>
-      <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th><th class="r col-pl">PL</th>
+      <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th><th class="r col-pl">Leave</th>
       <th class="r col-wo">WO</th><th class="r col-h">H</th><th class="r col-et">ET</th>
-      <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th><th class="r">Worked</th>
+      <th class="r col-days">Days</th><th class="r">Worked</th>
     </tr></thead><tbody>
       ${rows.map(x => `<tr class="clickrow" data-eid="${esc(x.emp.id)}">
         <td>${empNameHtml(x.emp)}${x.unmarked ? `<br><small style="color:#b27400">${x.unmarked} unmarked</small>` : ''}</td>
@@ -2083,8 +2083,8 @@ function drawAttReports() {
         <td class="r col-p">${x.counts['Present']}</td><td class="r col-a">${x.counts['Absent']}</td>
         <td class="r col-hd">${x.counts['Half Day']}</td><td class="r col-pl">${x.counts['Paid Leave']}</td>
         <td class="r col-wo">${x.counts['Week Off']}</td><td class="r col-h">${x.counts['Holiday']}</td>
-        <td class="r col-et">${x.etDays}</td><td class="r col-late">${x.lateCount}</td>
-        <td class="r col-cut">${x.penaltyDays}</td><td class="r col-days">${x.payableDays}</td>
+        <td class="r col-et">${x.etDays}</td>
+        <td class="r col-days">${x.payableDays}</td>
         <td class="r">${fmtDur(x.workedMins)}</td>
       </tr>`).join('')}
     </tbody></table>` : '<div class="loading">No employees found.</div>'}
@@ -2129,7 +2129,7 @@ function renderDirectory() {
 }
 
 /* =============================================================
-   7. OWNER ONLY: SALARY & PAYROLL (FULL-WIDTH)
+   7. OWNER ONLY: SALARY & PAYROLL (LEAVE, WO, H, ET — NO LATE/CUT)
    ============================================================= */
 function renderPayroll() {
   const nowIso = localTodayIso();
@@ -2199,8 +2199,10 @@ function drawPayroll() {
     ${rows.length ? `<table><thead><tr>
       <th>Employee</th><th class="r">Monthly Salary</th>
       <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th>
-      <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th>
-      <th class="r col-et">ET Pay</th><th class="r col-adv">Advance</th><th class="r">Net Payable</th><th class="r">Payment</th>
+      <th class="r col-pl">Leave</th><th class="r col-wo">WO</th><th class="r col-h">H</th>
+      <th class="r col-et">ET</th><th class="r col-days">Days</th>
+      <th class="r col-et">ET Pay</th><th class="r col-adv">Advance</th>
+      <th class="r">Net Payable</th><th class="r">Payment</th>
     </tr></thead><tbody>
       ${rows.map(x => `<tr class="${x.paidRec ? 'paidrow' : ''}">
         <td>${empNameHtml(x.emp)}<br><small style="color:var(--mute)">${esc(shiftText(x.emp))}</small></td>
@@ -2208,8 +2210,10 @@ function drawPayroll() {
         <td class="r col-p">${x.counts['Present']}</td>
         <td class="r col-a">${x.counts['Absent']}</td>
         <td class="r col-hd">${x.counts['Half Day']}</td>
-        <td class="r col-late">${x.lateCount}</td>
-        <td class="r col-cut">${x.penaltyDays}</td>
+        <td class="r col-pl">${x.counts['Paid Leave']}</td>
+        <td class="r col-wo">${x.counts['Week Off']}</td>
+        <td class="r col-h">${x.counts['Holiday']}</td>
+        <td class="r col-et">${x.etDays}</td>
         <td class="r col-days">${x.payableDays}</td>
         <td class="r col-et">${money(x.etPay)}</td>
         <td class="r col-adv">${x.advance ? '-' + money(x.advance) : '0.00'}</td>
@@ -2221,7 +2225,7 @@ function drawPayroll() {
           ${x.paidRec ? `<span class="paidsub">${dmy(x.paidRec.paidOn)}</span>` : ''}
         </td>
       </tr>`).join('')}
-      <tr><td colspan="9"><b>Total</b></td><td class="r col-adv"><b>-${money(totalAdv)}</b></td><td class="r"><b>${money(totalNet)}</b></td><td class="r"><b style="color:#15803d">${paidRows.length}/${rows.length} Paid</b></td></tr>
+      <tr><td colspan="10"><b>Total</b></td><td class="r col-et"><b>${money(totalET)}</b></td><td class="r col-adv"><b>-${money(totalAdv)}</b></td><td class="r"><b>${money(totalNet)}</b></td><td class="r"><b style="color:#15803d">${paidRows.length}/${rows.length} Paid</b></td></tr>
     </tbody></table>` : '<div class="loading">No employees yet.</div>'}
   </div>`;
 
