@@ -132,7 +132,7 @@ button.ghost{background:#ffffff;color:var(--g1);border:1px solid var(--line);pad
 button.ghost:hover{background:#fee2e2}
 .locked{padding:11px 13px;border-radius:9px;font-size:13.5px;margin-top:10px}
 
-/* ---------- Fast Bulk List (500 Staff / Full Month) ---------- */
+/* ---------- Fast Bulk List ---------- */
 .bulkbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:9px 11px;background:#fff5f5;border:1px solid #fee2e2;border-radius:10px;font-size:12.5px}
 .bulksum{display:flex;gap:8px;flex-wrap:wrap;font-weight:600}
 .bulklist{display:flex;flex-direction:column;gap:6px;max-height:430px;overflow-y:auto;padding-right:2px}
@@ -331,13 +331,14 @@ tr.sun td{background:#fffbeb}
     <div><b>Nettwear Attendance</b><small>OM Nettwear LLP</small></div>
   </div>
   <button class="nav active" data-page="mark">Mark Attendance<span class="navbadge" id="bdgNav"></span></button>
+  <button class="nav" data-page="adv">Staff Advances</button>
   <button class="nav" data-page="cal">Attendance Calendar</button>
   <button class="nav" data-page="rep">Attendance Reports</button>
   <button class="nav" data-page="dir">Employee Directory</button>
 
   <div id="ownerNavBox" style="display:none">
     <div class="sep">Owner Only</div>
-    <button class="nav owner-nav" data-page="payroll">Salary &amp; Advances</button>
+    <button class="nav owner-nav" data-page="payroll">Salary &amp; Payroll</button>
     <button class="nav owner-nav" data-page="emps">Manage Employees</button>
     <button class="nav owner-nav" data-page="settings">Settings &amp; Holidays</button>
   </div>
@@ -376,14 +377,14 @@ tr.sun td{background:#fffbeb}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
-const STORE_KEY = 'nettwear_att_cache_v2';
+const STORE_KEY = 'nettwear_att_cache_v3';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 let CFG = null, page = 'mark', markMode = 'bulk', selEmp = '', selDate = '', calSelDate = null, repEmpId = null;
-let OWNER = null; // RAM-only decrypted vault: { pass, salt, authToken, vault: { [empId]:{salary}, _advances:[...] } }
+let OWNER = null; // RAM-only decrypted vault for salaries
 let saveQueue = Promise.resolve();
 let bulkDailyMap = {};
 let bulkMonthMap = {};
@@ -592,7 +593,7 @@ function openOwnerModal() {
   if (!CFG.ownerConfigured) {
     body.innerHTML = `
       <h3>Set Owner Password</h3>
-      <p>Salary &amp; Advance records are encrypted with this password. Only someone with this password can view or edit them.</p>
+      <p>Salary details are encrypted with this password. Only someone with this password can view or edit salaries.</p>
       <div class="fgrp"><label>Create Secret Password</label><input type="password" id="ownP1" placeholder="Minimum 4 characters" autocomplete="new-password"></div>
       <div class="fgrp"><label>Confirm Password</label><input type="password" id="ownP2" placeholder="Re-enter password" autocomplete="new-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
@@ -604,7 +605,7 @@ function openOwnerModal() {
   } else {
     body.innerHTML = `
       <h3>Owner Access</h3>
-      <p>Enter password to access Salary, Advances, Employee Management, and Settings.</p>
+      <p>Enter password to access Salary Payroll, Employee Management, and Settings.</p>
       <div class="fgrp"><label>Password</label><input type="password" id="ownPass" placeholder="Enter password" autocomplete="current-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
         <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
@@ -671,6 +672,7 @@ function applyCfg(data, keepSel) {
   CFG.employees = CFG.employees || [];
   CFG.holidays = CFG.holidays || [];
   CFG.att = CFG.att || {};
+  CFG.advances = CFG.advances || [];
   CFG.statuses = CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday', 'Skip'];
   if (!keepSel || !selDate) selDate = CFG.today;
 
@@ -721,6 +723,7 @@ function boot() {
 function render() {
   refreshOwnerUI();
   if (page === 'mark') return renderMark();
+  if (page === 'adv') return renderStaffAdvances();
   if (page === 'cal') return renderCalendar();
   if (page === 'rep') return renderAttReports();
   if (page === 'dir') return renderDirectory();
@@ -729,7 +732,88 @@ function render() {
   if (page === 'settings') return OWNER ? renderSettings() : renderMark();
 }
 
-/* ---------- Core Attendance, ET (Extra Day) & Encrypted Salary/Advance Engine ---------- */
+/* ---------- Shared Advance Helpers (Sheet + Legacy Vault) ---------- */
+function getCombinedAdvances(ym, includeLegacyVault) {
+  const sheetList = (CFG.advances || []).map(a => ({ ...a, src: 'sheet' }));
+  const legacyList = (includeLegacyVault && OWNER && Array.isArray(OWNER.vault._advances))
+    ? OWNER.vault._advances.map(a => ({ ...a, src: 'vault' }))
+    : [];
+  const all = sheetList.concat(legacyList);
+  return all
+    .filter(a => !ym || String(a.date || '').slice(0, 7) === ym)
+    .sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
+}
+
+function submitAdvanceForm(empId, dateStr, amtRaw, note, onDone) {
+  const date = dmyToIso(dateStr);
+  const amount = Number(amtRaw);
+  if (!empId) return toast('Select an employee.');
+  if (!date) return toast('Enter a valid date (dd/mm/yyyy).');
+  if (date > CFG.today) return toast('Future date advance is not allowed.');
+  if (!isFinite(amount) || amount <= 0) return toast('Enter a valid advance amount.');
+
+  const emp = CFG.employees.find(e => e.id === empId);
+  const adv = {
+    id: 'ADV' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase(),
+    date, empId, name: emp ? emp.name : empId, amount: round2(amount), note: String(note || '').trim()
+  };
+
+  CFG.advances = CFG.advances || [];
+  CFG.advances.push(adv);
+  saveLocal();
+  toast('Advance Saved');
+  if (onDone) onDone(adv);
+
+  setSyncing(true);
+  saveQueue = saveQueue.then(() =>
+    apiPost({ action: 'saveAdvance', id: adv.id, empId, date, amount: adv.amount, note: adv.note })
+      .catch(err => {
+        CFG.advances = (CFG.advances || []).filter(x => x.id !== adv.id);
+        saveLocal();
+        toast('Advance save failed: ' + (err.message || err), 5000);
+        render();
+      })
+      .finally(() => setSyncing(false))
+  );
+}
+
+async function ownerDeleteAdvance(advId, src) {
+  if (!OWNER) return;
+  if (src === 'vault') {
+    const backup = (OWNER.vault._advances || []).slice();
+    OWNER.vault._advances = backup.filter(a => a.id !== advId);
+    try {
+      const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
+      await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
+      toast('Advance Removed');
+      render();
+    } catch (e) {
+      OWNER.vault._advances = backup;
+      toast('Error: ' + (e.message || e), 5000);
+    }
+    return;
+  }
+
+  const backup = (CFG.advances || []).slice();
+  CFG.advances = backup.filter(a => a.id !== advId);
+  saveLocal();
+  toast('Advance Removed');
+  render();
+
+  setSyncing(true);
+  saveQueue = saveQueue.then(() =>
+    apiPost({ action: 'deleteAdvance', authToken: OWNER.authToken, id: advId })
+      .catch(err => {
+        CFG.advances = backup;
+        saveLocal();
+        toast('Delete failed: ' + (err.message || err), 5000);
+        render();
+      })
+      .finally(() => setSyncing(false))
+  );
+}
+
+/* ---------- Core Attendance, ET (Extra Day) & Salary Engine ---------- */
 function holNameClient(ds) {
   for (const h of (CFG.holidays || [])) {
     if (h.repeat ? h.date.slice(5) === ds.slice(5) : h.date === ds) return h.name;
@@ -853,8 +937,8 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
   };
   if (canPay) {
     const baseAmount = Math.min(rate * payableDays, salary);
-    const advList = (OWNER.vault._advances || []).filter(a => a.empId === emp.id && String(a.date || '').slice(0, 7) === ym);
-    const advance = round2(advList.reduce((sum, a) => sum + (Number(a.amount) || 0), 0));
+    const empAdvs = getCombinedAdvances(ym, true).filter(a => a.empId === emp.id);
+    const advance = round2(empAdvs.reduce((sum, a) => sum + (Number(a.amount) || 0), 0));
     const grossEarned = round2(baseAmount + etPay);
     out.salary = salary;
     out.rate = round2(rate);
@@ -871,7 +955,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
 function activeEmps() { return CFG.employees.filter(e => e.status === 'Active'); }
 
 /* =============================================================
-   1. MARK ATTENDANCE (3 MODES: ALL STAFF BULK / FULL MONTH / SINGLE)
+   1. MARK ATTENDANCE (3 MODES: ALL STAFF / FULL MONTH / SINGLE)
    ============================================================= */
 function renderMark() {
   const curIso = (selDate && selDate <= CFG.today) ? selDate : CFG.today;
@@ -887,17 +971,14 @@ function renderMark() {
   <div id="markArea"></div>`;
 
   $('#refBtn').onclick = () => syncServer(true);
-  document.querySelectorAll('.modes .mbtn').forEach(b => b.onclick = () => {
-    markMode = b.dataset.m;
-    renderMark();
-  });
+  document.querySelectorAll('.modes .mbtn').forEach(b => b.onclick = () => { markMode = b.dataset.m; renderMark(); });
 
   if (markMode === 'bulk') renderBulkDaily();
   else if (markMode === 'month') renderBulkMonth();
   else renderSingleMark();
 }
 
-/* ---------- MODE A: ALL STAFF (1 DATE) — FAST FOR 500+ EMPLOYEES ---------- */
+/* ---------- MODE A: ALL STAFF (1 DATE) ---------- */
 function renderBulkDaily() {
   const ds = selDate || CFG.today;
   const r = CFG.rules || {};
@@ -962,9 +1043,7 @@ function renderBulkDaily() {
     const counts = {};
     Object.values(bulkDailyMap).forEach(st => counts[st] = (counts[st] || 0) + 1);
     const el = $('#bdSummary');
-    if (el) {
-      el.innerHTML = Object.keys(counts).map(k => `<span class="badge ${cls(k)}">${esc(k)}: ${counts[k]}</span>`).join(' ');
-    }
+    if (el) el.innerHTML = Object.keys(counts).map(k => `<span class="badge ${cls(k)}">${esc(k)}: ${counts[k]}</span>`).join(' ');
   };
   refreshBdSummary();
 
@@ -977,27 +1056,21 @@ function renderBulkDaily() {
       const st = btn.dataset.st;
       bulkDailyMap[eid] = st;
       row.classList.toggle('changed', st !== def.status);
-      row.querySelectorAll('.qbtn').forEach(b => {
-        b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : '');
-      });
+      row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
       refreshBdSummary();
     };
   }
   if ($('#bdSearch')) {
     $('#bdSearch').oninput = () => {
       const q = $('#bdSearch').value.trim().toLowerCase();
-      document.querySelectorAll('#bdList .bulkrow').forEach(row => {
-        row.style.display = (!q || row.dataset.q.includes(q)) ? '' : 'none';
-      });
+      document.querySelectorAll('#bdList .bulkrow').forEach(row => { row.style.display = (!q || row.dataset.q.includes(q)) ? '' : 'none'; });
     };
   }
   const setAllDaily = st => {
     Object.keys(bulkDailyMap).forEach(eid => bulkDailyMap[eid] = st);
     document.querySelectorAll('#bdList .bulkrow').forEach(row => {
       row.classList.toggle('changed', st !== def.status);
-      row.querySelectorAll('.qbtn').forEach(b => {
-        b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : '');
-      });
+      row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
     });
     refreshBdSummary();
   };
@@ -1028,10 +1101,7 @@ function saveBulkDaily(ds, holName) {
     const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
 
     CFG.att[empId] = CFG.att[empId] || {};
-    CFG.att[empId][ds] = {
-      status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut,
-      late: opt.late, remark: combinedRemark
-    };
+    CFG.att[empId][ds] = { status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut, late: opt.late, remark: combinedRemark };
     optimisticBackup.push({ empId, date: ds });
     payloadEntries.push({ empId, date: ds, status, checkIn, checkOut, remark });
   });
@@ -1047,18 +1117,13 @@ function saveBulkDaily(ds, holName) {
     apiPost({ action: 'saveAttendanceBulk', entries: payloadEntries })
       .then(res => {
         if (res && Array.isArray(res.entries)) {
-          res.entries.forEach(item => {
-            CFG.att[item.empId] = CFG.att[item.empId] || {};
-            CFG.att[item.empId][item.date] = item.entry;
-          });
-          saveLocal();
-          updateAppBadge();
+          res.entries.forEach(item => { CFG.att[item.empId] = CFG.att[item.empId] || {}; CFG.att[item.empId][item.date] = item.entry; });
+          saveLocal(); updateAppBadge();
         }
       })
       .catch(err => {
         optimisticBackup.forEach(x => { if (CFG.att[x.empId]) delete CFG.att[x.empId][x.date]; });
-        saveLocal();
-        updateAppBadge();
+        saveLocal(); updateAppBadge();
         toast('Bulk save failed: ' + (err.message || err), 5000);
         if (page === 'mark') renderMark();
       })
@@ -1066,7 +1131,7 @@ function saveBulkDaily(ds, holName) {
   );
 }
 
-/* ---------- MODE B: FULL MONTH (1 STAFF) — CATCH UP ENTIRE MONTH IN 1 CLICK ---------- */
+/* ---------- MODE B: FULL MONTH (1 STAFF) ---------- */
 function renderBulkMonth() {
   const ym = window._ym || ymNow();
   const emps = CFG.employees;
@@ -1098,10 +1163,7 @@ function renderBulkMonth() {
   $('#markArea').innerHTML = `
   <div class="card">
     <div class="grid2">
-      <div>
-        <label>Employee</label>
-        <select id="bmEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select>
-      </div>
+      <div><label>Employee</label><select id="bmEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
       <div><label>Month</label><input type="month" id="bmYm" value="${ym}"></div>
       <div><label>Default Check-In</label><input type="time" id="bmCi" value="${minVal(r.start)}"></div>
       <div><label>Default Check-Out</label><input type="time" id="bmCo" value="${minVal(r.end)}"></div>
@@ -1131,12 +1193,9 @@ function renderBulkMonth() {
       }).join('')}
     </div>
 
-    <div class="btnrow">
-      <button class="primary" id="bmSaveBtn">Save Month (${unmarkedDays.length} Days)</button>
-    </div>` : `
-    <div class="locked s-Present" style="margin-top:12px">
-      All dates for <b>${esc(emp.name)}</b> in ${esc(ym)} (up to today) are already marked.
-    </div>`) : `<div class="warn" style="margin-top:12px">No employees found yet.</div>`}
+    <div class="btnrow"><button class="primary" id="bmSaveBtn">Save Month (${unmarkedDays.length} Days)</button></div>` : `
+    <div class="locked s-Present" style="margin-top:12px">All dates for <b>${esc(emp.name)}</b> in ${esc(ym)} (up to today) are already marked.</div>`)
+    : `<div class="warn" style="margin-top:12px">No employees found yet.</div>`}
   </div>`;
 
   $('#bmEmp').onchange = () => { selEmp = $('#bmEmp').value; renderBulkMonth(); };
@@ -1155,13 +1214,10 @@ function renderBulkMonth() {
       const btn = e.target.closest('.qbtn');
       if (!btn) return;
       const row = btn.closest('.bulkrow');
-      const ds = row.dataset.ds;
-      const st = btn.dataset.st;
+      const ds = row.dataset.ds, st = btn.dataset.st;
       bulkMonthMap[ds] = st;
       row.classList.toggle('changed', st !== row.dataset.def);
-      row.querySelectorAll('.qbtn').forEach(b => {
-        b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : '');
-      });
+      row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
       refreshBmSummary();
     };
   }
@@ -1171,9 +1227,7 @@ function renderBulkMonth() {
         const st = row.dataset.def;
         bulkMonthMap[row.dataset.ds] = st;
         row.classList.remove('changed');
-        row.querySelectorAll('.qbtn').forEach(b => {
-          b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : '');
-        });
+        row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
       });
       refreshBmSummary();
     };
@@ -1183,9 +1237,7 @@ function renderBulkMonth() {
       document.querySelectorAll('#bmList .bulkrow').forEach(row => {
         bulkMonthMap[row.dataset.ds] = 'Skip';
         row.classList.add('changed');
-        row.querySelectorAll('.qbtn').forEach(b => {
-          b.className = 'qbtn' + (b.dataset.st === 'Skip' ? ' on-Skip' : '');
-        });
+        row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === 'Skip' ? ' on-Skip' : ''); });
       });
       refreshBmSummary();
     };
@@ -1194,11 +1246,9 @@ function renderBulkMonth() {
 }
 
 function saveBulkMonth(emp, unmarkedDays) {
-  const ci = $('#bmCi').value;
-  const co = $('#bmCo').value;
+  const ci = $('#bmCi').value, co = $('#bmCo').value;
   const r = CFG.rules || {};
-  const holByDate = {};
-  unmarkedDays.forEach(d => holByDate[d.date] = d.holName);
+  const holByDate = {}; unmarkedDays.forEach(d => holByDate[d.date] = d.holName);
 
   const payloadEntries = [];
   const optimisticBackup = [];
@@ -1217,17 +1267,13 @@ function saveBulkMonth(emp, unmarkedDays) {
     const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
 
     CFG.att[emp.id] = CFG.att[emp.id] || {};
-    CFG.att[emp.id][ds] = {
-      status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut,
-      late: opt.late, remark: combinedRemark
-    };
+    CFG.att[emp.id][ds] = { status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut, late: opt.late, remark: combinedRemark };
     optimisticBackup.push({ empId: emp.id, date: ds });
     payloadEntries.push({ empId: emp.id, date: ds, status, checkIn, checkOut, remark });
   });
 
   if (!payloadEntries.length) return toast('Nothing new to save.');
-  saveLocal();
-  updateAppBadge();
+  saveLocal(); updateAppBadge();
   toast(`${emp.name}: Saved ${payloadEntries.length} days`);
   renderBulkMonth();
 
@@ -1236,18 +1282,13 @@ function saveBulkMonth(emp, unmarkedDays) {
     apiPost({ action: 'saveAttendanceBulk', entries: payloadEntries })
       .then(res => {
         if (res && Array.isArray(res.entries)) {
-          res.entries.forEach(item => {
-            CFG.att[item.empId] = CFG.att[item.empId] || {};
-            CFG.att[item.empId][item.date] = item.entry;
-          });
-          saveLocal();
-          updateAppBadge();
+          res.entries.forEach(item => { CFG.att[item.empId] = CFG.att[item.empId] || {}; CFG.att[item.empId][item.date] = item.entry; });
+          saveLocal(); updateAppBadge();
         }
       })
       .catch(err => {
         optimisticBackup.forEach(x => { if (CFG.att[x.empId]) delete CFG.att[x.empId][x.date]; });
-        saveLocal();
-        updateAppBadge();
+        saveLocal(); updateAppBadge();
         toast('Month save failed: ' + (err.message || err), 5000);
         if (page === 'mark') renderMark();
       })
@@ -1374,8 +1415,7 @@ function saveAtt(forcedStatus) {
 
   CFG.att[emp.id] = CFG.att[emp.id] || {};
   CFG.att[emp.id][date] = entry;
-  saveLocal();
-  updateAppBadge();
+  saveLocal(); updateAppBadge();
 
   let msg = status === 'Skip' ? 'Day Skipped' : 'Saved';
   if (opt.status !== status) msg = 'Saved as ' + opt.status;
@@ -1493,7 +1533,78 @@ function renderDashboard() {
 }
 
 /* =============================================================
-   2. ATTENDANCE CALENDAR (ET BADGE, NO SALARY)
+   2. STAFF ADVANCES TAB (STAFF & OWNER — ZERO SALARY INFO)
+   ============================================================= */
+function renderStaffAdvances() {
+  const ym = window._ym || ymNow();
+  const emps = activeEmps();
+
+  $('#main').innerHTML = `
+  <div class="bar"><h2>Staff Advances</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="card">
+    <h3>Record Advance</h3>
+    <div class="grid3">
+      <div><label>Employee</label><select id="saEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('') : '<option value="">No active employees</option>'}</select></div>
+      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('saDate', 'saDatePick', CFG.today, CFG.today)}</div>
+      <div><label>Amount</label><input type="number" id="saAmt" min="0" step="100" placeholder="0.00"></div>
+      <div><label>Note (optional)</label><input type="text" id="saNote" placeholder="e.g. Cash / UPI"></div>
+    </div>
+    <div class="btnrow"><button class="primary" id="saSaveBtn">Save Advance</button></div>
+  </div>
+  <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="saYm" value="${ym}"></div></div></div>
+  <div id="saOut"></div>`;
+
+  bindDateField('saDate', 'saDatePick', null, CFG.today);
+  $('#refBtn').onclick = () => syncServer(true);
+  $('#saYm').onchange = () => { window._ym = $('#saYm').value; drawStaffAdvances(); };
+  $('#saSaveBtn').onclick = () => {
+    submitAdvanceForm($('#saEmp').value, $('#saDate').value, $('#saAmt').value, $('#saNote').value, adv => {
+      $('#saAmt').value = ''; $('#saNote').value = '';
+      const m = adv.date.slice(0, 7);
+      if (m) { window._ym = m; $('#saYm').value = m; }
+      drawStaffAdvances();
+    });
+  };
+  drawStaffAdvances();
+}
+
+function drawStaffAdvances() {
+  const ym = $('#saYm').value;
+  if (!ym) return;
+  const list = getCombinedAdvances(ym, !!OWNER);
+  const total = round2(list.reduce((s, a) => s + (Number(a.amount) || 0), 0));
+  const empById = {}; CFG.employees.forEach(e => empById[e.id] = e);
+
+  $('#saOut').innerHTML = `
+  <div class="stats">
+    <div class="stat big"><span>Total Advances (${esc(ym)})</span><b>${money(total)}</b></div>
+    <div class="stat"><span>Entries</span><b>${list.length}</b></div>
+  </div>
+  <div class="card scroll">
+    ${list.length ? `<table><thead><tr><th>Date</th><th>Employee</th><th>Note</th><th class="r">Amount</th>${OWNER ? '<th class="r">Action</th>' : ''}</tr></thead><tbody>
+      ${list.map(a => {
+        const em = empById[a.empId];
+        return `<tr>
+          <td>${dmy(a.date)}</td>
+          <td><b>${esc(em ? em.name : (a.name || a.empId))}</b> <small style="color:var(--mute)">(${esc(a.empId)})</small></td>
+          <td>${esc(a.note) || '-'}</td>
+          <td class="r col-adv"><b>${money(a.amount)}</b></td>
+          ${OWNER ? `<td class="r"><button class="danger" data-deladv="${esc(a.id)}" data-src="${a.src}" style="padding:4px 9px;font-size:11.5px">Delete</button></td>` : ''}
+        </tr>`;
+      }).join('')}
+      <tr><td colspan="3"><b>Total</b></td><td class="r col-adv"><b>${money(total)}</b></td>${OWNER ? '<td></td>' : ''}</tr>
+    </tbody></table>` : '<div class="loading" style="padding:18px">No advances recorded for this month.</div>'}
+  </div>`;
+
+  if (OWNER) {
+    document.querySelectorAll('#saOut [data-deladv]').forEach(b => {
+      b.onclick = () => { if (confirm('Remove this advance entry?')) ownerDeleteAdvance(b.dataset.deladv, b.dataset.src); };
+    });
+  }
+}
+
+/* =============================================================
+   3. ATTENDANCE CALENDAR (ET BADGE, NO SALARY)
    ============================================================= */
 function renderCalendar() {
   const ym = window._ym || ymNow();
@@ -1590,7 +1701,7 @@ function updateCalFooter(r) {
 }
 
 /* =============================================================
-   3. ATTENDANCE REPORTS (NO SALARY DATA)
+   4. ATTENDANCE REPORTS (NO SALARY DATA)
    ============================================================= */
 function renderAttReports() {
   const ym = window._ym || ymNow();
@@ -1656,7 +1767,7 @@ function drawAttReports() {
 }
 
 /* =============================================================
-   4. EMPLOYEE DIRECTORY (NO SALARY DATA)
+   5. EMPLOYEE DIRECTORY (NO SALARY DATA)
    ============================================================= */
 function renderDirectory() {
   $('#main').innerHTML = `
@@ -1675,13 +1786,13 @@ function renderDirectory() {
 }
 
 /* =============================================================
-   5. OWNER ONLY: SALARY, ET & ADVANCES (ENCRYPTED VAULT)
+   6. OWNER ONLY: SALARY & PAYROLL (AUTO DEDUCTS ADVANCES)
    ============================================================= */
 function renderPayroll() {
   const ym = window._ym || ymNow();
   const emps = CFG.employees;
   $('#main').innerHTML = `
-  <div class="bar"><h2>Salary &amp; Advances <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="bar"><h2>Salary &amp; Payroll <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
   <div class="card">
     <h3>Give Salary Advance</h3>
     <div class="grid3">
@@ -1704,51 +1815,15 @@ function renderPayroll() {
   $('#refBtn').onclick = () => syncServer(true);
   $('#payYm').onchange = () => { window._ym = $('#payYm').value; drawPayroll(); };
   $('#saveAllSalBtn').onclick = saveVaultFromPayroll;
-  $('#addAdvBtn').onclick = addAdvanceEntry;
+  $('#addAdvBtn').onclick = () => {
+    submitAdvanceForm($('#advEmp').value, $('#advDate').value, $('#advAmt').value, $('#advNote').value, adv => {
+      $('#advAmt').value = ''; $('#advNote').value = '';
+      const m = adv.date.slice(0, 7);
+      if (m) { window._ym = m; $('#payYm').value = m; }
+      drawPayroll();
+    });
+  };
   drawPayroll();
-}
-
-async function addAdvanceEntry() {
-  const empId = $('#advEmp').value;
-  const date = dmyToIso($('#advDate').value);
-  const amount = Number($('#advAmt').value);
-  const note = $('#advNote').value.trim();
-  if (!empId) return toast('Select an employee.');
-  if (!date) return toast('Enter a valid date (dd/mm/yyyy).');
-  if (!isFinite(amount) || amount <= 0) return toast('Enter a valid advance amount.');
-
-  const btn = $('#addAdvBtn'); btn.disabled = true; btn.textContent = 'Saving...';
-  const adv = { id: 'ADV' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), empId, date, amount: round2(amount), note };
-  OWNER.vault._advances = OWNER.vault._advances || [];
-  OWNER.vault._advances.push(adv);
-  try {
-    const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
-    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
-    $('#advAmt').value = ''; $('#advNote').value = '';
-    const ym = date.slice(0, 7);
-    if (ym) { window._ym = ym; $('#payYm').value = ym; }
-    toast('Advance Saved & Deducted');
-    drawPayroll();
-  } catch (e) {
-    OWNER.vault._advances = OWNER.vault._advances.filter(x => x.id !== adv.id);
-    toast('Error: ' + (e.message || e), 5000);
-  } finally {
-    btn.disabled = false; btn.textContent = 'Save Advance';
-  }
-}
-
-async function deleteAdvanceEntry(advId) {
-  const backup = (OWNER.vault._advances || []).slice();
-  OWNER.vault._advances = backup.filter(a => a.id !== advId);
-  try {
-    const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
-    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
-    toast('Advance Removed');
-    drawPayroll();
-  } catch (e) {
-    OWNER.vault._advances = backup;
-    toast('Error: ' + (e.message || e), 5000);
-  }
 }
 
 function drawPayroll() {
@@ -1762,9 +1837,7 @@ function drawPayroll() {
   const totalAdv = round2(rows.reduce((a, b) => a + (b.advance || 0), 0));
   const totalET = round2(rows.reduce((a, b) => a + (b.etPay || 0), 0));
 
-  const monthAdvs = (OWNER.vault._advances || [])
-    .filter(a => String(a.date || '').slice(0, 7) === ym)
-    .sort((a, b) => a.date < b.date ? -1 : 1);
+  const monthAdvs = getCombinedAdvances(ym, true);
 
   $('#payOut').innerHTML = `
   <div class="stats">
@@ -1802,15 +1875,15 @@ function drawPayroll() {
     ${monthAdvs.length ? `<table><thead><tr><th>Date</th><th>Employee</th><th>Note</th><th class="r">Amount</th><th class="r">Action</th></tr></thead><tbody>
       ${monthAdvs.map(a => {
         const em = empById[a.empId];
-        return `<tr><td>${dmy(a.date)}</td><td><b>${esc(em ? em.name : a.empId)}</b> <small style="color:var(--mute)">(${esc(a.empId)})</small></td>
+        return `<tr><td>${dmy(a.date)}</td><td><b>${esc(em ? em.name : (a.name || a.empId))}</b> <small style="color:var(--mute)">(${esc(a.empId)})</small></td>
           <td>${esc(a.note) || '-'}</td><td class="r col-adv"><b>${money(a.amount)}</b></td>
-          <td class="r"><button class="danger" data-deladv="${esc(a.id)}" style="padding:4px 9px;font-size:11.5px">Delete</button></td></tr>`;
+          <td class="r"><button class="danger" data-deladv="${esc(a.id)}" data-src="${a.src}" style="padding:4px 9px;font-size:11.5px">Delete</button></td></tr>`;
       }).join('')}
     </tbody></table>` : '<div class="loading" style="padding:14px">No advances given this month.</div>'}
   </div>`;
 
-  document.querySelectorAll('[data-deladv]').forEach(b => {
-    b.onclick = () => { if (confirm('Remove this advance entry?')) deleteAdvanceEntry(b.dataset.deladv); };
+  document.querySelectorAll('#payOut [data-deladv]').forEach(b => {
+    b.onclick = () => { if (confirm('Remove this advance entry?')) ownerDeleteAdvance(b.dataset.deladv, b.dataset.src); };
   });
 }
 
@@ -1832,7 +1905,7 @@ async function saveVaultFromPayroll() {
 }
 
 /* =============================================================
-   6. OWNER ONLY: MANAGE EMPLOYEES (ADD / EDIT / COMPLETE DELETE)
+   7. OWNER ONLY: MANAGE EMPLOYEES
    ============================================================= */
 let editEmpId = '';
 function renderManageEmps() {
@@ -1928,18 +2001,18 @@ function promptDeleteEmp(empId) {
   const emp = CFG.employees.find(e => e.id === empId);
   if (!emp) return;
   const attCount = Object.keys(CFG.att[empId] || {}).length;
-  const advCount = (OWNER.vault._advances || []).filter(a => a.empId === empId).length;
+  const advCount = getCombinedAdvances(null, true).filter(a => a.empId === empId).length;
   const body = $('#ownerModalBody');
   body.innerHTML = `
     <h3>Delete ${esc(emp.name)} (${esc(emp.id)})?</h3>
     <div class="delbox">
       <b>Complete Data Removal:</b><br>
       • Employee profile (Google Sheet)<br>
-      • Encrypted salary &amp; ${advCount} advance ${advCount === 1 ? 'record' : 'records'}<br>
-      • ${attCount} attendance ${attCount === 1 ? 'record' : 'records'} (if checked below)
+      • Encrypted salary record (Owner Vault)<br>
+      • ${attCount} attendance &amp; ${advCount} advance records (if checked below)
     </div>
     <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--ink);cursor:pointer">
-      <input type="checkbox" id="delAttChk" checked style="width:auto"> Delete all attendance history too (Complete Wipe)
+      <input type="checkbox" id="delAttChk" checked style="width:auto"> Delete all attendance &amp; advance history too (Complete Wipe)
     </label>
     <div class="btnrow" style="justify-content:flex-end">
       <button class="ghost" onclick="closeOwnerModal()">Cancel</button>
@@ -1951,11 +2024,14 @@ function promptDeleteEmp(empId) {
     const btn = $('#confirmDelBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
     try {
       delete OWNER.vault[empId];
-      OWNER.vault._advances = (OWNER.vault._advances || []).filter(a => a.empId !== empId);
+      if (delAtt) OWNER.vault._advances = (OWNER.vault._advances || []).filter(a => a.empId !== empId);
       const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
       await apiPost({ action: 'deleteEmployee', authToken: OWNER.authToken, empId, deleteAttendance: delAtt, vault: enc });
       CFG.employees = CFG.employees.filter(e => e.id !== empId);
-      if (delAtt) delete CFG.att[empId];
+      if (delAtt) {
+        delete CFG.att[empId];
+        CFG.advances = (CFG.advances || []).filter(a => a.empId !== empId);
+      }
       if (selEmp === empId) selEmp = '';
       if (repEmpId === empId) repEmpId = null;
       if (editEmpId === empId) editEmpId = '';
@@ -1972,7 +2048,7 @@ function promptDeleteEmp(empId) {
 }
 
 /* =============================================================
-   7. OWNER ONLY: SETTINGS, HOLIDAYS & PASSWORD
+   8. OWNER ONLY: SETTINGS, HOLIDAYS & PASSWORD
    ============================================================= */
 function renderSettings() {
   const r = CFG.rules || {};
