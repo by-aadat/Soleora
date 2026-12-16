@@ -90,8 +90,8 @@ h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8
 /* ---------- Mode Switcher Tabs ---------- */
 .modes{display:flex;gap:6px;margin-bottom:12px;background:#fee2e2;padding:4px;border-radius:11px;width:fit-content;max-width:100%;overflow-x:auto}
 .mbtn{
-  border:0;background:transparent;color:#7f1d1d;padding:7.5px 14px;border-radius:8px;
-  font:600 12.5px inherit;cursor:pointer;white-space:nowrap;transition:.15s;
+  border:0;background:transparent;color:#7f1d1d;padding:8px 16px;border-radius:8px;
+  font:600 13px inherit;cursor:pointer;white-space:nowrap;transition:.15s;
 }
 .mbtn.active{background:#ffffff;color:var(--g1);box-shadow:0 2px 6px rgba(153,27,27,.12)}
 
@@ -290,9 +290,6 @@ tr.sun td{background:#fffbeb}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
 .loading{padding:28px;text-align:center;color:var(--mute);font-size:13.5px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#7f1d1d;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(127,29,29,.3)}
-.pv{font-size:12.5px;margin-top:8px;font-weight:500}
-.pv:empty{display:none}
-.pv.ok{color:#15803d}.pv.warn{color:#9a6700}.pv.bad{color:#b91c1c}
 
 @media(max-width:860px){
   aside{transform:translateX(-100%)}aside.open{transform:none}
@@ -372,13 +369,13 @@ tr.sun td{background:#fffbeb}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
-const STORE_KEY = 'nettwear_att_cache_v4';
+const STORE_KEY = 'nettwear_att_cache_v5';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-let CFG = null, page = 'mark', markMode = 'bulk', selEmp = '', selDate = '', calSelDate = null, repEmpId = null;
+let CFG = null, page = 'mark', markMode = 'bulk', selEmp = '', selDate = '', userPickedDate = false, calSelDate = null, repEmpId = null;
 let OWNER = null; // RAM-only decrypted vault for salaries
 let saveQueue = Promise.resolve();
 let bulkDailyMap = {};
@@ -400,6 +397,20 @@ const QUICK_STS = [
   { s: 'Week Off', lbl: 'WO' },
   { s: 'Holiday', lbl: 'H' }
 ];
+
+/* ---------- Live Local Current Date Helper ---------- */
+function localTodayIso() {
+  const now = new Date();
+  return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+}
+
+function updateDatePills() {
+  const todayIso = (CFG && CFG.today) ? CFG.today : localTodayIso();
+  const d = new Date(todayIso + 'T12:00:00');
+  const dTxt = d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  $('#todayPill').textContent = dTxt;
+  $('#topDatePill').textContent = dTxt;
+}
 
 /* ---------- Zero-Knowledge Crypto ---------- */
 function toHex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
@@ -459,7 +470,7 @@ async function apiPost(payload) {
 function toast(m, ms = 3200){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
 function toggleSide(){ $('#side').classList.toggle('open'); }
 function closeSide(){ $('#side').classList.remove('open'); }
-function ymNow(){ return CFG.today.slice(0, 7); }
+function ymNow(){ return localTodayIso().slice(0, 7); }
 
 function toMin(s){
   if (s == null) return null;
@@ -534,7 +545,7 @@ function bindDateField(txtId, pickId, onChangeIso, maxIso) {
 /* ---------- Red App Icon Badge ---------- */
 function getTodayPendingCount() {
   if (!CFG || !CFG.employees) return 0;
-  const ds = CFG.today;
+  const ds = CFG.today || localTodayIso();
   let pending = 0;
   CFG.employees.forEach(e => {
     if (e.status !== 'Active') return;
@@ -673,26 +684,47 @@ async function doUnlockOwner() {
   }
 }
 
-/* ---------- Navigation & Boot ---------- */
+/* ---------- Navigation, Auto-Current-Date & Boot ---------- */
 function setNavActive(pg) {
   document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === pg));
 }
+
 function applyCfg(data, keepSel) {
+  const nowIso = localTodayIso();
   CFG = data;
+  CFG.today = nowIso; // Always use live current date, never stale cached date
   CFG.rules = CFG.rules || {};
   CFG.employees = CFG.employees || [];
   CFG.holidays = CFG.holidays || [];
   CFG.att = CFG.att || {};
   CFG.advances = CFG.advances || [];
   CFG.statuses = (CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday']).filter(s => s !== 'Skip');
-  if (!keepSel || !selDate) selDate = CFG.today;
 
-  const d = new Date(CFG.today + 'T12:00:00');
-  const dTxt = d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
-  $('#todayPill').textContent = dTxt;
-  $('#topDatePill').textContent = dTxt;
+  if (!keepSel || !userPickedDate || !selDate || selDate > nowIso) {
+    selDate = nowIso;
+    userPickedDate = false;
+  }
+  updateDatePills();
   updateAppBadge();
 }
+
+function checkDayRollover() {
+  if (!CFG) return;
+  const nowIso = localTodayIso();
+  if (CFG.today !== nowIso) {
+    CFG.today = nowIso;
+    selDate = nowIso;
+    userPickedDate = false;
+    window._ym = nowIso.slice(0, 7);
+    calSelDate = nowIso;
+    updateDatePills();
+    updateAppBadge();
+    saveLocal();
+    render();
+    syncServer(false);
+  }
+}
+
 async function syncServer(force) {
   setSyncing(true);
   try {
@@ -709,11 +741,13 @@ async function syncServer(force) {
     setSyncing(false);
   }
 }
+
 function boot() {
   document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
     const pg = b.dataset.page;
     if (['payroll', 'emps', 'settings'].includes(pg) && !OWNER) { openOwnerModal(); return; }
     page = pg; repEmpId = null;
+    if (pg === 'mark') { selDate = localTodayIso(); userPickedDate = false; }
     setNavActive(pg);
     closeSide();
     render();
@@ -721,6 +755,12 @@ function boot() {
   $('#stealthOwner').onclick = openOwnerModal;
   $('#ownerExitBtn').onclick = lockOwnerMode;
   $('#ownerModal').onclick = e => { if (e.target.id === 'ownerModal') closeOwnerModal(); };
+
+  // Automatically jump to today's date if PWA resumes from background on a new day
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') checkDayRollover();
+  });
+  window.addEventListener('focus', checkDayRollover);
 
   const cached = loadLocal();
   if (cached && cached.rules && cached.employees) {
@@ -731,6 +771,7 @@ function boot() {
     syncServer(false);
   }
 }
+
 function render() {
   refreshOwnerUI();
   if (page === 'mark') return renderMark();
@@ -863,7 +904,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
   const er = empShift(emp);
   const [y, m] = ym.split('-').map(Number);
   const dim = new Date(y, m, 0).getDate();
-  const today = CFG.today;
+  const today = CFG.today || localTodayIso();
   const divisor = s.basis === '30 Days' ? 30 : dim;
   const frac = s.halfFrac == null ? 0.5 : s.halfFrac;
   const etMult = s.otMult == null ? 1 : s.otMult;
@@ -967,32 +1008,37 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
 function activeEmps() { return CFG.employees.filter(e => e.status === 'Active'); }
 
 /* =============================================================
-   1. MARK ATTENDANCE (3 MODES — NO SKIP, AUTO PER-EMPLOYEE TIMING)
+   1. MARK ATTENDANCE (ONLY 2 MODES: ALL STAFF / FULL MONTH)
    ============================================================= */
 function renderMark() {
-  const curIso = (selDate && selDate <= CFG.today) ? selDate : CFG.today;
-  selDate = curIso;
+  const nowIso = localTodayIso();
+  CFG.today = nowIso;
+  if (!userPickedDate || !selDate || selDate > nowIso) {
+    selDate = nowIso;
+  }
+  if (markMode !== 'bulk' && markMode !== 'month') markMode = 'bulk';
 
   $('#main').innerHTML = `
   <div class="bar"><h2>Mark Attendance</h2><button class="ghost" id="refBtn">Sync</button></div>
   <div class="modes">
     <button class="mbtn${markMode === 'bulk' ? ' active' : ''}" data-m="bulk">All Staff (1 Date)</button>
     <button class="mbtn${markMode === 'month' ? ' active' : ''}" data-m="month">Full Month (1 Staff)</button>
-    <button class="mbtn${markMode === 'single' ? ' active' : ''}" data-m="single">Single Entry</button>
   </div>
   <div id="markArea"></div>`;
 
   $('#refBtn').onclick = () => syncServer(true);
   document.querySelectorAll('.modes .mbtn').forEach(b => b.onclick = () => { markMode = b.dataset.m; renderMark(); });
 
-  if (markMode === 'bulk') renderBulkDaily();
-  else if (markMode === 'month') renderBulkMonth();
-  else renderSingleMark();
+  if (markMode === 'month') renderBulkMonth();
+  else renderBulkDaily();
 }
 
-/* ---------- MODE A: ALL STAFF (1 DATE) — AUTO USES EACH EMPLOYEE'S OWN SHIFT ---------- */
+/* ---------- MODE 1: ALL STAFF (1 DATE) ---------- */
 function renderBulkDaily() {
-  const ds = selDate || CFG.today;
+  const nowIso = localTodayIso();
+  CFG.today = nowIso;
+  const ds = (selDate && selDate <= nowIso) ? selDate : nowIso;
+  selDate = ds;
   const def = smartDefaultStatus(ds);
   const emps = activeEmps();
   const unmarked = emps.filter(e => !(CFG.att[e.id] || {})[ds] && (!e.joiningDate || ds >= e.joiningDate));
@@ -1004,7 +1050,7 @@ function renderBulkDaily() {
   $('#markArea').innerHTML = `
   <div class="card">
     <div class="grid2">
-      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('bdDate', 'bdDatePick', ds, CFG.today)}</div>
+      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('bdDate', 'bdDatePick', ds, nowIso)}</div>
       ${unmarked.length ? `<div><label>Search Employee (toggle only Absent / Leave)</label><input type="text" id="bdSearch" placeholder="Type name, ID or role..."></div>` : ''}
     </div>
 
@@ -1039,7 +1085,11 @@ function renderBulkDaily() {
   </div>
   <div id="attDash"></div>`;
 
-  bindDateField('bdDate', 'bdDatePick', iso => { selDate = iso; renderBulkDaily(); }, CFG.today);
+  bindDateField('bdDate', 'bdDatePick', iso => {
+    selDate = iso;
+    userPickedDate = (iso !== localTodayIso());
+    renderBulkDaily();
+  }, nowIso);
 
   const refreshBdSummary = () => {
     const counts = {};
@@ -1132,8 +1182,10 @@ function saveBulkDaily(ds, holName) {
   );
 }
 
-/* ---------- MODE B: FULL MONTH (1 STAFF) ---------- */
+/* ---------- MODE 2: FULL MONTH (1 STAFF) ---------- */
 function renderBulkMonth() {
+  const nowIso = localTodayIso();
+  CFG.today = nowIso;
   const ym = window._ym || ymNow();
   const emps = CFG.employees;
   if (!emps.some(e => e.id === selEmp)) selEmp = (emps[0] || {}).id || '';
@@ -1148,7 +1200,7 @@ function renderBulkMonth() {
     const exitDs = emp.status === 'Left' ? (emp.exitDate || '') : '';
     for (let d = 1; d <= dim; d++) {
       const ds = y + '-' + pad2(m) + '-' + pad2(d);
-      if (ds > CFG.today) break;
+      if (ds > nowIso) break;
       if (emp.joiningDate && ds < emp.joiningDate) continue;
       if (exitDs && ds > exitDs) continue;
       if (empAtt[ds]) continue;
@@ -1165,7 +1217,7 @@ function renderBulkMonth() {
   <div class="card">
     <div class="grid2">
       <div><label>Employee</label><select id="bmEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
-      <div><label>Month</label><input type="month" id="bmYm" value="${ym}"></div>
+      <div><label>Month</label><input type="month" id="bmYm" value="${ym}" max="${ymNow()}"></div>
       <div><label>Shift Check-In</label><input type="time" id="bmCi" value="${minVal(er.start)}"></div>
       <div><label>Shift Check-Out</label><input type="time" id="bmCo" value="${minVal(er.end)}"></div>
     </div>
@@ -1285,154 +1337,10 @@ function saveBulkMonth(emp, unmarkedDays) {
   );
 }
 
-/* ---------- MODE C: SINGLE ENTRY (AUTO PER-EMPLOYEE SHIFT TIME) ---------- */
-function renderSingleMark() {
-  const curIso = selDate || CFG.today;
-  const emps = activeEmps();
-  if (!emps.some(e => e.id === selEmp)) {
-    const firstPend = emps.find(e => !(CFG.att[e.id] || {})[curIso]);
-    selEmp = (firstPend || emps[0] || {}).id || '';
-  }
-
-  $('#markArea').innerHTML = `
-  <div class="card">
-    <div class="grid2">
-      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('attDate', 'attDatePick', curIso, CFG.today)}</div>
-      <div>
-        <label>Employee</label>
-        <select id="attEmp">${emps.length ? emps.map(e => {
-          const marked = !!(CFG.att[e.id] || {})[curIso];
-          return `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${marked ? ' ✓' : ''}</option>`;
-        }).join('') : '<option value="">No active employees</option>'}</select>
-      </div>
-    </div>
-    <div id="attForm"></div>
-  </div>
-  <div id="attDash"></div>`;
-
-  $('#attEmp').onchange = () => { selEmp = $('#attEmp').value; renderAttForm(); renderDashboard(); };
-  bindDateField('attDate', 'attDatePick', iso => { selDate = iso; renderSingleMark(); }, CFG.today);
-  renderAttForm();
-  renderDashboard();
-}
-
-function renderAttForm() {
-  const ds = selDate || CFG.today;
-  const emp = CFG.employees.find(e => e.id === selEmp);
-  if (!emp) { $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">No active employees found yet.</div>`; return; }
-  if (ds > CFG.today) { $('#attForm').innerHTML = `<div class="warn" style="margin-top:10px;margin-bottom:0">Future date attendance is not allowed.</div>`; return; }
-
-  const ex = (CFG.att[emp.id] || {})[ds];
-  if (ex) {
-    $('#attForm').innerHTML = `
-      <div class="locked ${cls(ex.status)}">
-        <b>${esc(emp.name)} (${esc(emp.id)})</b>: <b>${esc(ex.status)}</b>${ex.late ? ' (Late)' : ''}${ex.checkIn ? ' · In ' + esc(ex.checkIn) : ''}${ex.checkOut ? ' · Out ' + esc(ex.checkOut) : ''}${ex.remark ? '<br>' + esc(ex.remark) : ''}
-      </div>`;
-    return;
-  }
-
-  const er = empShift(emp);
-  const def = smartDefaultStatus(ds);
-  const beforeJoin = emp.joiningDate && ds < emp.joiningDate;
-
-  $('#attForm').innerHTML = `
-    ${beforeJoin ? `<div class="warn" style="margin-top:10px;margin-bottom:0">Selected date is before ${esc(emp.name)}'s Joining Date (${dmy(emp.joiningDate)}).</div>` : ''}
-    <div class="grid2" style="margin-top:10px">
-      <div><label>Status</label><select id="attSt">${CFG.statuses.map(s => `<option value="${esc(s)}"${s === def.status ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-      <div><label>Check-In</label><input type="time" id="attCi" value="${def.status === 'Present' ? minVal(er.start) : ''}"></div>
-      <div><label>Check-Out</label><input type="time" id="attCoTime" value="${def.status === 'Present' ? minVal(er.end) : ''}"></div>
-      <div><label>Remark</label><input type="text" id="attRm" placeholder="Optional" value="${def.holName ? esc(def.holName) : ''}"></div>
-    </div>
-    <div class="pv" id="attPv"></div>
-    <div class="btnrow">
-      <button class="primary" id="saveBtn">Save Attendance</button>
-    </div>`;
-
-  $('#attSt').onchange = () => {
-    if ($('#attSt').value === 'Present') {
-      if (!$('#attCi').value) $('#attCi').value = minVal(er.start);
-      if (!$('#attCoTime').value) $('#attCoTime').value = minVal(er.end);
-    }
-    updatePreview();
-  };
-  $('#attCi').oninput = updatePreview;
-  $('#attCoTime').oninput = updatePreview;
-  $('#saveBtn').onclick = saveAtt;
-  updatePreview();
-}
-
-function updatePreview() {
-  const emp = CFG.employees.find(e => e.id === selEmp);
-  const st = $('#attSt').value;
-  const isP = st === 'Present';
-  const ci = $('#attCi'), coT = $('#attCoTime');
-  ci.disabled = !isP; coT.disabled = !isP;
-  if (!isP) { ci.value = ''; coT.value = ''; }
-  const er = empShift(emp);
-  const im = toMin(ci.value), om = toMin(coT.value);
-  let msg = '', kind = '';
-  if (isP) {
-    if (er.halfIn != null && im != null && im > er.halfIn) { msg = 'Auto Half Day (after ' + minStr(er.halfIn) + ')'; kind = 'bad'; }
-    else if (er.halfOut != null && om != null && om < er.halfOut) { msg = 'Auto Half Day (before ' + minStr(er.halfOut) + ')'; kind = 'bad'; }
-    else if (er.start != null && im != null && im > er.start) { msg = 'Late'; kind = 'warn'; }
-    else if (im != null) { msg = 'On time'; kind = 'ok'; }
-  }
-  const p = $('#attPv'); p.textContent = msg; p.className = 'pv ' + kind;
-}
-
-function saveAtt() {
-  const emp = CFG.employees.find(e => e.id === selEmp);
-  const date = dmyToIso($('#attDate').value);
-  const status = $('#attSt').value;
-  const checkIn = status === 'Present' ? $('#attCi').value : '';
-  const checkOut = status === 'Present' ? $('#attCoTime').value : '';
-  const remark = $('#attRm').value.trim();
-
-  if (!emp) return toast('Select an employee.');
-  if (!date) return toast('Enter a valid date (dd/mm/yyyy).');
-  if (date > CFG.today) return toast('Future date is not allowed.');
-  if ((CFG.att[emp.id] || {})[date]) return toast('Already marked for this date.');
-
-  const r = CFG.rules || {};
-  const er = empShift(emp);
-  const dow = new Date(date + 'T12:00:00').getDay();
-  const hname = holNameClient(date);
-  const offDay = !(r.working || [true,true,true,true,true,true,true])[dow] || !!hname;
-  const opt = applyRulesClient(er, status, checkIn, checkOut, offDay);
-  const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
-  const entry = { status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut, late: opt.late, remark: combinedRemark };
-
-  CFG.att[emp.id] = CFG.att[emp.id] || {};
-  CFG.att[emp.id][date] = entry;
-  saveLocal(); updateAppBadge();
-
-  let msg = 'Saved';
-  if (opt.status !== status) msg = 'Saved as ' + opt.status;
-  else if (opt.late) msg = 'Saved (Late)';
-  else if (offDay && (status === 'Present' || status === 'Half Day') && (!hname || r.holidayOT !== false)) msg = 'Saved (ET - Extra Day)';
-  toast(emp.name + ': ' + msg);
-
-  const nextPend = activeEmps().find(e => !(CFG.att[e.id] || {})[date]);
-  if (nextPend) selEmp = nextPend.id;
-  renderSingleMark();
-
-  setSyncing(true);
-  saveQueue = saveQueue.then(() =>
-    apiPost({ action: 'saveAttendance', empId: emp.id, date, status, checkIn, checkOut, remark })
-      .then(res => { if (res && res.entry) { CFG.att[emp.id][date] = res.entry; saveLocal(); updateAppBadge(); } })
-      .catch(err => {
-        delete CFG.att[emp.id][date]; saveLocal(); updateAppBadge();
-        toast('Save failed: ' + (err.message || err), 5000);
-        if (page === 'mark') renderMark();
-      })
-      .finally(() => setSyncing(false))
-  );
-}
-
 /* ---------- Animated Daily Staff Dashboard ---------- */
 function renderDashboard() {
   if (!$('#attDash')) return;
-  const ds = selDate || CFG.today;
+  const ds = selDate || localTodayIso();
   const emps = activeEmps();
   let p = 0, hd = 0, ab = 0, lv = 0, pend = 0, lateCnt = 0;
   emps.forEach(e => {
@@ -1497,7 +1405,7 @@ function renderDashboard() {
       <div class="emplist">
         ${emps.length ? emps.map(e => {
           const rec = (CFG.att[e.id] || {})[ds];
-          return `<div class="emprow${e.id === selEmp ? ' sel' : ''}" data-eid="${esc(e.id)}">
+          return `<div class="emprow" data-eid="${esc(e.id)}" title="Open Full Month for ${esc(e.name)}">
             <div><b>${esc(e.name)}</b><small>${esc(e.id)} · ${esc(shiftText(e))}</small></div>
             <div>${rec ? `<span class="badge ${cls(rec.status)}">${esc(rec.status)}</span>` : `<span class="badge s-NotMarked">Pending</span>`}</div>
           </div>`;
@@ -1513,8 +1421,9 @@ function renderDashboard() {
   document.querySelectorAll('#attDash .emprow').forEach(el => {
     el.onclick = () => {
       selEmp = el.dataset.eid;
-      if (markMode === 'single') { $('#attEmp').value = selEmp; renderAttForm(); renderDashboard(); }
-      else { markMode = 'single'; renderMark(); }
+      window._ym = ds.slice(0, 7);
+      markMode = 'month';
+      renderMark();
     };
   });
 }
@@ -1523,6 +1432,8 @@ function renderDashboard() {
    2. STAFF ADVANCES TAB (STAFF & OWNER — ZERO SALARY INFO)
    ============================================================= */
 function renderStaffAdvances() {
+  const nowIso = localTodayIso();
+  CFG.today = nowIso;
   const ym = window._ym || ymNow();
   const emps = activeEmps();
 
@@ -1532,7 +1443,7 @@ function renderStaffAdvances() {
     <h3>Record Advance</h3>
     <div class="grid3">
       <div><label>Employee</label><select id="saEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('') : '<option value="">No active employees</option>'}</select></div>
-      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('saDate', 'saDatePick', CFG.today, CFG.today)}</div>
+      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('saDate', 'saDatePick', nowIso, nowIso)}</div>
       <div><label>Amount</label><input type="number" id="saAmt" min="0" step="100" placeholder="0.00"></div>
       <div><label>Note (optional)</label><input type="text" id="saNote" placeholder="e.g. Cash / UPI"></div>
     </div>
@@ -1541,7 +1452,7 @@ function renderStaffAdvances() {
   <div class="card"><div class="row"><div style="width:180px"><label>Month</label><input type="month" id="saYm" value="${ym}"></div></div></div>
   <div id="saOut"></div>`;
 
-  bindDateField('saDate', 'saDatePick', null, CFG.today);
+  bindDateField('saDate', 'saDatePick', null, nowIso);
   $('#refBtn').onclick = () => syncServer(true);
   $('#saYm').onchange = () => { window._ym = $('#saYm').value; drawStaffAdvances(); };
   $('#saSaveBtn').onclick = () => {
@@ -1594,6 +1505,7 @@ function drawStaffAdvances() {
    3. ATTENDANCE CALENDAR (ET BADGE, NO SALARY)
    ============================================================= */
 function renderCalendar() {
+  CFG.today = localTodayIso();
   const ym = window._ym || ymNow();
   const emps = CFG.employees;
   if (!emps.some(e => e.id === selEmp)) selEmp = (emps[0] || {}).id || '';
@@ -1654,9 +1566,16 @@ function drawCal() {
 function updateCalFooter(r) {
   const d = r.days.find(x => x.date === calSelDate) || r.days[0];
   const canMark = d && d.status === 'Not Marked' && d.date <= CFG.today && r.emp.status === 'Active';
-  $('#calAction').innerHTML = canMark ? `<button class="primary" id="calJumpBtn" style="padding:8px 14px;font-size:12.5px">Mark ${dmy(d.date)}</button>` : '';
+  $('#calAction').innerHTML = canMark ? `<button class="primary" id="calJumpBtn" style="padding:8px 14px;font-size:12.5px">Mark Unmarked Days</button>` : '';
   if (canMark) {
-    $('#calJumpBtn').onclick = () => { selEmp = r.emp.id; selDate = d.date; markMode = 'single'; page = 'mark'; setNavActive('mark'); render(); };
+    $('#calJumpBtn').onclick = () => {
+      selEmp = r.emp.id;
+      window._ym = d.date.slice(0, 7);
+      markMode = 'month';
+      page = 'mark';
+      setNavActive('mark');
+      render();
+    };
   }
 
   const plUsed = r.counts['Paid Leave'] || 0;
@@ -1691,6 +1610,7 @@ function updateCalFooter(r) {
    4. ATTENDANCE REPORTS (NO SALARY DATA)
    ============================================================= */
 function renderAttReports() {
+  CFG.today = localTodayIso();
   const ym = window._ym || ymNow();
   $('#main').innerHTML = `
   <div class="bar"><h2>Attendance Reports</h2><button class="ghost" id="refBtn">Sync</button></div>
@@ -1778,6 +1698,8 @@ function renderDirectory() {
    6. OWNER ONLY: SALARY & PAYROLL (AUTO DEDUCTS ADVANCES)
    ============================================================= */
 function renderPayroll() {
+  const nowIso = localTodayIso();
+  CFG.today = nowIso;
   const ym = window._ym || ymNow();
   const emps = CFG.employees;
   $('#main').innerHTML = `
@@ -1786,7 +1708,7 @@ function renderPayroll() {
     <h3>Give Salary Advance</h3>
     <div class="grid3">
       <div><label>Employee</label><select id="advEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('') : '<option value="">No employees</option>'}</select></div>
-      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('advDate', 'advDatePick', CFG.today, CFG.today)}</div>
+      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('advDate', 'advDatePick', nowIso, nowIso)}</div>
       <div><label>Advance Amount</label><input type="number" id="advAmt" min="0" step="100" placeholder="0.00"></div>
       <div><label>Note (optional)</label><input type="text" id="advNote" placeholder="e.g. Cash / UPI"></div>
     </div>
@@ -1800,7 +1722,7 @@ function renderPayroll() {
   </div>
   <div id="payOut"></div>`;
 
-  bindDateField('advDate', 'advDatePick', null, CFG.today);
+  bindDateField('advDate', 'advDatePick', null, nowIso);
   $('#refBtn').onclick = () => syncServer(true);
   $('#payYm').onchange = () => { window._ym = $('#payYm').value; drawPayroll(); };
   $('#saveAllSalBtn').onclick = saveVaultFromPayroll;
@@ -1898,6 +1820,7 @@ async function saveVaultFromPayroll() {
    ============================================================= */
 let editEmpId = '';
 function renderManageEmps() {
+  const nowIso = localTodayIso();
   const cur = editEmpId ? CFG.employees.find(e => e.id === editEmpId) : null;
   const curSal = cur ? Number((OWNER.vault[cur.id] && OWNER.vault[cur.id].salary) || 0) : '';
   const defStart = cur ? minVal(empShift(cur).start) : minVal(CFG.rules.start);
@@ -1914,7 +1837,7 @@ function renderManageEmps() {
       <div><label>Shift Start *</label><input type="time" id="eStart" value="${defStart}"></div>
       <div><label>Shift End *</label><input type="time" id="eEnd" value="${defEnd}"></div>
       <div><label>Monthly Salary (Owner Only)</label><input type="number" id="eSal" min="0" step="100" value="${curSal}" placeholder="0"></div>
-      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur ? cur.joiningDate : CFG.today)}</div>
+      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur ? cur.joiningDate : nowIso)}</div>
       <div><label>Status</label><select id="eSt"><option value="Active"${!cur || cur.status === 'Active' ? ' selected' : ''}>Active</option><option value="Left"${cur && cur.status === 'Left' ? ' selected' : ''}>Left</option></select></div>
       <div><label>Exit Date (if Left)</label>${dateFieldHtml('eExit', 'eExitPick', cur && cur.exitDate ? cur.exitDate : '')}</div>
     </div>
@@ -2047,6 +1970,7 @@ function promptDeleteEmp(empId) {
    8. OWNER ONLY: SETTINGS, HOLIDAYS & PASSWORD
    ============================================================= */
 function renderSettings() {
+  const nowIso = localTodayIso();
   const r = CFG.rules || {};
   const wArr = r.working || [true, false, true, true, true, true, true];
 
@@ -2080,7 +2004,7 @@ function renderSettings() {
   <div class="card">
     <h3>Holidays</h3>
     <div class="grid3">
-      <div><label>Date</label>${dateFieldHtml('hDate', 'hDatePick', CFG.today)}</div>
+      <div><label>Date</label>${dateFieldHtml('hDate', 'hDatePick', nowIso)}</div>
       <div><label>Holiday Name</label><input type="text" id="hName" placeholder="e.g. Diwali, Holi"></div>
       <div><label>Repeat Every Year</label><select id="hRep"><option value="Yes">Yes</option><option value="No">No</option></select></div>
     </div>
