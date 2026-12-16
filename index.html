@@ -13,7 +13,7 @@
   --ink:#2b1919; --mute:#7c5c5c; --line:#fecaca;
   --bg:#fef2f2; --bg-soft:#fff5f5;
   --g1:#991b1b; --g2:#dc2626; --accent:#ef4444; --gold:#f59e0b;
-  --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8; --Skip:#eceff1;
+  --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8;
   --shadow:0 2px 10px rgba(153,27,27,.06);
 }
 *{box-sizing:border-box}
@@ -124,8 +124,6 @@ input:disabled{background:#fff5f5;color:#b08989;cursor:not-allowed}
 button.primary{background:var(--g2);color:#fff;border:0;padding:9.5px 20px;border-radius:9px;font:600 13.5px inherit;cursor:pointer}
 button.primary:hover{background:var(--g1)}
 button.primary:disabled{opacity:.55;cursor:not-allowed}
-button.skipbtn{background:#fff5f5;color:#7f1d1d;border:1.5px solid #fca5a5;padding:8.5px 16px;border-radius:9px;font:600 13.5px inherit;cursor:pointer}
-button.skipbtn:hover{background:#fee2e2}
 button.danger{background:#dc2626;color:#ffffff;border:0;padding:7px 12px;border-radius:8px;font:600 12.5px inherit;cursor:pointer}
 button.danger:hover{background:#991b1b}
 button.ghost{background:#ffffff;color:var(--g1);border:1px solid var(--line);padding:7px 12px;border-radius:8px;font:500 12.5px inherit;cursor:pointer}
@@ -147,7 +145,7 @@ button.ghost:hover{background:#fee2e2}
 .qst{display:flex;gap:4px;flex-wrap:wrap}
 .qbtn{
   border:1px solid #e5e7eb;background:#f8fafc;color:#475569;padding:5px 8px;border-radius:7px;
-  font:700 11px inherit;cursor:pointer;min-width:30px;text-align:center;
+  font:700 11px inherit;cursor:pointer;min-width:32px;text-align:center;
 }
 .qbtn.on-Present{background:#16a34a;color:#fff;border-color:#16a34a}
 .qbtn.on-Absent{background:#dc2626;color:#fff;border-color:#dc2626}
@@ -155,7 +153,6 @@ button.ghost:hover{background:#fee2e2}
 .qbtn.on-PaidLeave{background:#2563eb;color:#fff;border-color:#2563eb}
 .qbtn.on-WeekOff{background:#7c3aed;color:#fff;border-color:#7c3aed}
 .qbtn.on-Holiday{background:#0d9488;color:#fff;border-color:#0d9488}
-.qbtn.on-Skip{background:#475569;color:#fff;border-color:#475569}
 
 /* ---------- Modal ---------- */
 .modalbg{display:none;position:fixed;inset:0;background:rgba(43,25,25,.48);z-index:80;align-items:center;justify-content:center;padding:16px}
@@ -236,7 +233,6 @@ button.ghost:hover{background:#fee2e2}
 .c-PaidLeave{background:#e6f0fd;border-top-color:#60a5fa;color:#1d4ed8}.c-PaidLeave .calst i{background:#2563eb}
 .c-WeekOff{background:#efe7fd;border-top-color:#a78bfa;color:#7c3aed}.c-WeekOff .calst i{background:#8b5cf6}
 .c-Holiday{background:#dff5f3;border-top-color:#2dd4bf;color:#0f766e}.c-Holiday .calst i{background:#14b8a6}
-.c-Skip{background:#f1f5f9;border-top-color:#64748b;color:#475569}.c-Skip .calst i{background:#64748b}
 .c-NotMarked{background:#fff8f8;border-color:#fee2e2;border-top-color:#fca5a5;color:#7c5c5c}.c-NotMarked .calst i{background:#fca5a5}
 .c-Upcoming,.c-NotJoined,.c-Left{background:#fafafa;border-color:#f1f5f9;border-top-color:#e2e8f0;color:#9ca3af}.c-Upcoming .calst i,.c-NotJoined .calst i,.c-Left .calst i{background:#cbd5e1}
 
@@ -277,7 +273,6 @@ tr.sun td{background:#fffbeb}
 .col-pl{color:#1d4ed8 !important;font-weight:700}
 .col-wo{color:#7c3aed !important;font-weight:700}
 .col-h{color:#0f766e !important;font-weight:700}
-.col-sk{color:#475569 !important;font-weight:700}
 .col-et{color:#0f766e !important;font-weight:700}
 .col-adv{color:#b91c1c !important;font-weight:700}
 .col-late{color:#ea580c !important;font-weight:700}
@@ -289,7 +284,7 @@ tr.sun td{background:#fffbeb}
 .s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
 .s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
 .s-WeekOff{background:var(--WeekOff);color:#4c1d95}.s-Holiday{background:var(--Holiday);color:#115e59}
-.s-Skip{background:var(--Skip);color:#334155}.s-Active{background:#dcfce7;color:#166534}.s-Left{background:#fee2e2;color:#991b1b}
+.s-Active{background:#dcfce7;color:#166534}.s-Left{background:#fee2e2;color:#991b1b}
 .s-NotMarked{border:1px dashed #fca5a5;color:#991b1b;background:transparent}
 .s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
@@ -320,7 +315,7 @@ tr.sun td{background:#fffbeb}
   .calst{font-size:8px;gap:2px;margin-top:4px}
   .calst i{width:2px;height:8px}
   .calbottom{grid-template-columns:1fr}
-  .qbtn{padding:5px 6px;min-width:27px;font-size:10.5px}
+  .qbtn{padding:5px 7px;min-width:29px;font-size:10.5px}
 }
 </style>
 </head>
@@ -377,7 +372,7 @@ tr.sun td{background:#fffbeb}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
-const STORE_KEY = 'nettwear_att_cache_v3';
+const STORE_KEY = 'nettwear_att_cache_v4';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -403,8 +398,7 @@ const QUICK_STS = [
   { s: 'Half Day', lbl: 'HD' },
   { s: 'Paid Leave', lbl: 'PL' },
   { s: 'Week Off', lbl: 'WO' },
-  { s: 'Holiday', lbl: 'H' },
-  { s: 'Skip', lbl: 'SK' }
+  { s: 'Holiday', lbl: 'H' }
 ];
 
 /* ---------- Zero-Knowledge Crypto ---------- */
@@ -480,6 +474,23 @@ function toMin(s){
 function minStr(m){ if (m == null) return ''; let h = Math.floor(m / 60); const mi = m % 60, ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return pad2(h) + ':' + pad2(mi) + ' ' + ap; }
 function minVal(m){ if (m == null) return ''; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
 function fmtDur(mins) { if (!mins || mins <= 0) return '00:00 Hrs'; return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60) + ' Hrs'; }
+
+/* ---------- Per-Employee Shift Helpers ---------- */
+function empShift(emp) {
+  const r = CFG.rules || {};
+  const start = (emp && emp.shiftStart != null) ? emp.shiftStart : r.start;
+  const end = (emp && emp.shiftEnd != null) ? emp.shiftEnd : r.end;
+  let halfIn = r.halfIn;
+  if (r.halfIn != null && r.start != null && start != null) halfIn = start + (r.halfIn - r.start);
+  let halfOut = r.halfOut;
+  if (r.halfOut != null && r.end != null && end != null) halfOut = end - (r.end - r.halfOut);
+  return { start, end, halfIn, halfOut };
+}
+function shiftText(emp) {
+  const er = empShift(emp);
+  if (er.start == null && er.end == null) return '-';
+  return (er.start != null ? minStr(er.start) : '-') + ' – ' + (er.end != null ? minStr(er.end) : '-');
+}
 
 /* ---------- dd/mm/yyyy date field ---------- */
 const dmy = s => s ? s.split('-').reverse().join('/') : '';
@@ -673,7 +684,7 @@ function applyCfg(data, keepSel) {
   CFG.holidays = CFG.holidays || [];
   CFG.att = CFG.att || {};
   CFG.advances = CFG.advances || [];
-  CFG.statuses = CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday', 'Skip'];
+  CFG.statuses = (CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday']).filter(s => s !== 'Skip');
   if (!keepSel || !selDate) selDate = CFG.today;
 
   const d = new Date(CFG.today + 'T12:00:00');
@@ -732,7 +743,7 @@ function render() {
   if (page === 'settings') return OWNER ? renderSettings() : renderMark();
 }
 
-/* ---------- Shared Advance Helpers (Sheet + Legacy Vault) ---------- */
+/* ---------- Shared Advance Helpers ---------- */
 function getCombinedAdvances(ym, includeLegacyVault) {
   const sheetList = (CFG.advances || []).map(a => ({ ...a, src: 'sheet' }));
   const legacyList = (includeLegacyVault && OWNER && Array.isArray(OWNER.vault._advances))
@@ -813,7 +824,7 @@ async function ownerDeleteAdvance(advId, src) {
   );
 }
 
-/* ---------- Core Attendance, ET (Extra Day) & Salary Engine ---------- */
+/* ---------- Core Attendance, ET & Salary Engine ---------- */
 function holNameClient(ds) {
   for (const h of (CFG.holidays || [])) {
     if (h.repeat ? h.date.slice(5) === ds.slice(5) : h.date === ds) return h.name;
@@ -828,27 +839,28 @@ function smartDefaultStatus(ds) {
   if (r.working && r.working[dow] === false) return { status: 'Week Off', holName: '' };
   return { status: 'Present', holName: '' };
 }
-function applyRulesClient(r, status, checkInStr, checkOutStr, offDay) {
+function applyRulesClient(er, status, checkInStr, checkOutStr, offDay) {
   const inMin = status === 'Present' ? toMin(checkInStr) : null;
   const outMin = status === 'Present' ? toMin(checkOutStr) : null;
   const res = { status, checkIn: minStr(inMin), checkOut: minStr(outMin), late: false, remark: '' };
-  if (status === 'Skip' || offDay || status !== 'Present' || !r) return res;
-  if (r.halfIn != null && inMin != null && inMin > r.halfIn) {
+  if (offDay || status !== 'Present' || !er) return res;
+  if (er.halfIn != null && inMin != null && inMin > er.halfIn) {
     res.status = 'Half Day';
-    res.remark = 'Auto Half Day: check-in ' + minStr(inMin) + ' after ' + minStr(r.halfIn);
+    res.remark = 'Auto Half Day: check-in ' + minStr(inMin) + ' after ' + minStr(er.halfIn);
     return res;
   }
-  if (r.halfOut != null && outMin != null && outMin < r.halfOut) {
+  if (er.halfOut != null && outMin != null && outMin < er.halfOut) {
     res.status = 'Half Day';
-    res.remark = 'Auto Half Day: check-out ' + minStr(outMin) + ' before ' + minStr(r.halfOut);
+    res.remark = 'Auto Half Day: check-out ' + minStr(outMin) + ' before ' + minStr(er.halfOut);
     return res;
   }
-  if (r.start != null && inMin != null && inMin > r.start) res.late = true;
+  if (er.start != null && inMin != null && inMin > er.start) res.late = true;
   return res;
 }
 
 function calcEmpMonth(emp, ym, includeDays, includeSalary) {
   const s = CFG.rules || {};
+  const er = empShift(emp);
   const [y, m] = ym.split('-').map(Number);
   const dim = new Date(y, m, 0).getDate();
   const today = CFG.today;
@@ -861,7 +873,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
   const empAtt = CFG.att[emp.id] || {};
   const cnt = {}; CFG.statuses.forEach(x => cnt[x] = 0);
   let unmarked = 0, late = 0, etDays = 0, workedMins = 0, expectedMins = 0;
-  const shiftDur = (s.start != null && s.end != null && s.end > s.start) ? (s.end - s.start) : 0;
+  const shiftDur = (er.start != null && er.end != null && er.end > er.start) ? (er.end - er.start) : 0;
 
   const canPay = !!(includeSalary && OWNER);
   const salary = canPay ? Number((OWNER.vault[emp.id] && OWNER.vault[emp.id].salary) || 0) : 0;
@@ -884,7 +896,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
     } else if (exitDs && ds > exitDs) {
       status = 'Left'; remark = 'After exit date';
     } else {
-      if (!offDay && ds <= today && shiftDur > 0 && !(e && e.status === 'Skip')) expectedMins += shiftDur;
+      if (!offDay && ds <= today && shiftDur > 0) expectedMins += shiftDur;
       if (e && cnt.hasOwnProperty(e.status)) {
         status = e.status;
         inS = e.checkIn || ''; outS = e.checkOut || ''; remark = e.remark || '';
@@ -902,7 +914,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
           cnt[status]++;
           isLate = status === 'Present' && !!e.late;
           if (isLate) late++;
-          if (canPay) pay = (status === 'Absent' || status === 'Skip') ? 0 : status === 'Half Day' ? rate * frac : rate;
+          if (canPay) pay = status === 'Absent' ? 0 : status === 'Half Day' ? rate * frac : rate;
         }
       } else if (ds <= today) {
         status = 'Not Marked'; unmarked++;
@@ -955,7 +967,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
 function activeEmps() { return CFG.employees.filter(e => e.status === 'Active'); }
 
 /* =============================================================
-   1. MARK ATTENDANCE (3 MODES: ALL STAFF / FULL MONTH / SINGLE)
+   1. MARK ATTENDANCE (3 MODES — NO SKIP, AUTO PER-EMPLOYEE TIMING)
    ============================================================= */
 function renderMark() {
   const curIso = (selDate && selDate <= CFG.today) ? selDate : CFG.today;
@@ -978,10 +990,9 @@ function renderMark() {
   else renderSingleMark();
 }
 
-/* ---------- MODE A: ALL STAFF (1 DATE) ---------- */
+/* ---------- MODE A: ALL STAFF (1 DATE) — AUTO USES EACH EMPLOYEE'S OWN SHIFT ---------- */
 function renderBulkDaily() {
   const ds = selDate || CFG.today;
-  const r = CFG.rules || {};
   const def = smartDefaultStatus(ds);
   const emps = activeEmps();
   const unmarked = emps.filter(e => !(CFG.att[e.id] || {})[ds] && (!e.joiningDate || ds >= e.joiningDate));
@@ -992,27 +1003,18 @@ function renderBulkDaily() {
 
   $('#markArea').innerHTML = `
   <div class="card">
-    <div class="grid3">
+    <div class="grid2">
       <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('bdDate', 'bdDatePick', ds, CFG.today)}</div>
-      <div><label>Default Check-In</label><input type="time" id="bdCi" value="${minVal(r.start)}"></div>
-      <div><label>Default Check-Out</label><input type="time" id="bdCo" value="${minVal(r.end)}"></div>
+      ${unmarked.length ? `<div><label>Search Employee (toggle only Absent / Leave)</label><input type="text" id="bdSearch" placeholder="Type name, ID or role..."></div>` : ''}
     </div>
 
     ${unmarked.length ? `
-    <div class="row" style="margin-top:10px">
-      <div style="flex:1;min-width:180px">
-        <label>Search Employee (toggle only Absent / Leave)</label>
-        <input type="text" id="bdSearch" placeholder="Type name, ID or role...">
-      </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="ghost" id="bdAllDef">All ${esc(def.status)}</button>
-        <button class="ghost" id="bdAllSkip">All Skip</button>
-      </div>
-    </div>
-
     <div class="bulkbar">
       <div class="bulksum" id="bdSummary"></div>
-      <span style="color:var(--mute)">${already} already marked</span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="color:var(--mute)">${already} already marked</span>
+        <button class="ghost" id="bdAllDef" style="padding:4px 9px;font-size:11.5px">Reset All ${esc(def.status)}</button>
+      </div>
     </div>
 
     <div class="bulklist" id="bdList">
@@ -1020,7 +1022,7 @@ function renderBulkDaily() {
         const st = bulkDailyMap[e.id];
         const searchKey = (e.name + ' ' + e.id + ' ' + (e.role || '')).toLowerCase();
         return `<div class="bulkrow" data-eid="${esc(e.id)}" data-q="${esc(searchKey)}">
-          <div class="bulkinfo"><b>${esc(e.name)}</b><small>${esc(e.id)}${e.role ? ' · ' + esc(e.role) : ''}</small></div>
+          <div class="bulkinfo"><b>${esc(e.name)}</b><small>${esc(e.id)}${e.role ? ' · ' + esc(e.role) : ''} · ${esc(shiftText(e))}</small></div>
           <div class="qst">
             ${QUICK_STS.map(q => `<button type="button" class="qbtn${st === q.s ? ' on-' + q.s.replace(/\s/g,'') : ''}" data-st="${q.s}">${q.lbl}</button>`).join('')}
           </div>
@@ -1052,8 +1054,7 @@ function renderBulkDaily() {
       const btn = e.target.closest('.qbtn');
       if (!btn) return;
       const row = btn.closest('.bulkrow');
-      const eid = row.dataset.eid;
-      const st = btn.dataset.st;
+      const eid = row.dataset.eid, st = btn.dataset.st;
       bulkDailyMap[eid] = st;
       row.classList.toggle('changed', st !== def.status);
       row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
@@ -1066,27 +1067,26 @@ function renderBulkDaily() {
       document.querySelectorAll('#bdList .bulkrow').forEach(row => { row.style.display = (!q || row.dataset.q.includes(q)) ? '' : 'none'; });
     };
   }
-  const setAllDaily = st => {
-    Object.keys(bulkDailyMap).forEach(eid => bulkDailyMap[eid] = st);
-    document.querySelectorAll('#bdList .bulkrow').forEach(row => {
-      row.classList.toggle('changed', st !== def.status);
-      row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
-    });
-    refreshBdSummary();
-  };
-  if ($('#bdAllDef')) $('#bdAllDef').onclick = () => setAllDaily(def.status);
-  if ($('#bdAllSkip')) $('#bdAllSkip').onclick = () => setAllDaily('Skip');
+  if ($('#bdAllDef')) {
+    $('#bdAllDef').onclick = () => {
+      Object.keys(bulkDailyMap).forEach(eid => bulkDailyMap[eid] = def.status);
+      document.querySelectorAll('#bdList .bulkrow').forEach(row => {
+        row.classList.remove('changed');
+        row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === def.status ? ' on-' + def.status.replace(/\s/g,'') : ''); });
+      });
+      refreshBdSummary();
+    };
+  }
   if ($('#bdSaveBtn')) $('#bdSaveBtn').onclick = () => saveBulkDaily(ds, def.holName);
 
   renderDashboard();
 }
 
 function saveBulkDaily(ds, holName) {
-  const ci = $('#bdCi').value;
-  const co = $('#bdCo').value;
   const r = CFG.rules || {};
   const dow = new Date(ds + 'T12:00:00').getDay();
   const offDay = !(r.working || [true,true,true,true,true,true,true])[dow] || !!holName;
+  const empById = {}; CFG.employees.forEach(e => empById[e.id] = e);
 
   const payloadEntries = [];
   const optimisticBackup = [];
@@ -1094,10 +1094,12 @@ function saveBulkDaily(ds, holName) {
   Object.keys(bulkDailyMap).forEach(empId => {
     const status = bulkDailyMap[empId];
     if ((CFG.att[empId] || {})[ds]) return;
-    const checkIn = status === 'Present' ? ci : '';
-    const checkOut = status === 'Present' ? co : '';
+    const emp = empById[empId];
+    const er = empShift(emp);
+    const checkIn = status === 'Present' ? minVal(er.start) : '';
+    const checkOut = status === 'Present' ? minVal(er.end) : '';
     const remark = (status === 'Holiday' && holName) ? holName : '';
-    const opt = applyRulesClient(r, status, checkIn, checkOut, offDay);
+    const opt = applyRulesClient(er, status, checkIn, checkOut, offDay);
     const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
 
     CFG.att[empId] = CFG.att[empId] || {};
@@ -1107,8 +1109,7 @@ function saveBulkDaily(ds, holName) {
   });
 
   if (!payloadEntries.length) return toast('Nothing new to save.');
-  saveLocal();
-  updateAppBadge();
+  saveLocal(); updateAppBadge();
   toast(`Saved attendance for ${payloadEntries.length} staff`);
   renderBulkDaily();
 
@@ -1137,7 +1138,7 @@ function renderBulkMonth() {
   const emps = CFG.employees;
   if (!emps.some(e => e.id === selEmp)) selEmp = (emps[0] || {}).id || '';
   const emp = emps.find(e => e.id === selEmp);
-  const r = CFG.rules || {};
+  const er = empShift(emp);
 
   const unmarkedDays = [];
   if (emp && ym) {
@@ -1165,17 +1166,14 @@ function renderBulkMonth() {
     <div class="grid2">
       <div><label>Employee</label><select id="bmEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}"${e.id === selEmp ? ' selected' : ''}>${esc(e.name)} (${esc(e.id)})${e.status === 'Left' ? ' (Left)' : ''}</option>`).join('') : '<option value="">No employees</option>'}</select></div>
       <div><label>Month</label><input type="month" id="bmYm" value="${ym}"></div>
-      <div><label>Default Check-In</label><input type="time" id="bmCi" value="${minVal(r.start)}"></div>
-      <div><label>Default Check-Out</label><input type="time" id="bmCo" value="${minVal(r.end)}"></div>
+      <div><label>Shift Check-In</label><input type="time" id="bmCi" value="${minVal(er.start)}"></div>
+      <div><label>Shift Check-Out</label><input type="time" id="bmCo" value="${minVal(er.end)}"></div>
     </div>
 
     ${emp ? (unmarkedDays.length ? `
     <div class="bulkbar" style="margin-top:12px">
       <div class="bulksum" id="bmSummary"></div>
-      <div style="display:flex;gap:6px">
-        <button class="ghost" id="bmSmartBtn" style="padding:5px 10px;font-size:11.5px">Auto Defaults</button>
-        <button class="ghost" id="bmAllSkipBtn" style="padding:5px 10px;font-size:11.5px">All Skip</button>
-      </div>
+      <button class="ghost" id="bmSmartBtn" style="padding:5px 10px;font-size:11.5px">Auto Defaults</button>
     </div>
 
     <div class="bulklist" id="bmList">
@@ -1232,22 +1230,13 @@ function renderBulkMonth() {
       refreshBmSummary();
     };
   }
-  if ($('#bmAllSkipBtn')) {
-    $('#bmAllSkipBtn').onclick = () => {
-      document.querySelectorAll('#bmList .bulkrow').forEach(row => {
-        bulkMonthMap[row.dataset.ds] = 'Skip';
-        row.classList.add('changed');
-        row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === 'Skip' ? ' on-Skip' : ''); });
-      });
-      refreshBmSummary();
-    };
-  }
   if ($('#bmSaveBtn')) $('#bmSaveBtn').onclick = () => saveBulkMonth(emp, unmarkedDays);
 }
 
 function saveBulkMonth(emp, unmarkedDays) {
   const ci = $('#bmCi').value, co = $('#bmCo').value;
   const r = CFG.rules || {};
+  const er = empShift(emp);
   const holByDate = {}; unmarkedDays.forEach(d => holByDate[d.date] = d.holName);
 
   const payloadEntries = [];
@@ -1263,7 +1252,7 @@ function saveBulkMonth(emp, unmarkedDays) {
     const dow = new Date(ds + 'T12:00:00').getDay();
     const offDay = !(r.working || [true,true,true,true,true,true,true])[dow] || !!hname;
 
-    const opt = applyRulesClient(r, status, checkIn, checkOut, offDay);
+    const opt = applyRulesClient(er, status, checkIn, checkOut, offDay);
     const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
 
     CFG.att[emp.id] = CFG.att[emp.id] || {};
@@ -1296,7 +1285,7 @@ function saveBulkMonth(emp, unmarkedDays) {
   );
 }
 
-/* ---------- MODE C: SINGLE ENTRY ---------- */
+/* ---------- MODE C: SINGLE ENTRY (AUTO PER-EMPLOYEE SHIFT TIME) ---------- */
 function renderSingleMark() {
   const curIso = selDate || CFG.today;
   const emps = activeEmps();
@@ -1342,7 +1331,7 @@ function renderAttForm() {
     return;
   }
 
-  const r = CFG.rules || {};
+  const er = empShift(emp);
   const def = smartDefaultStatus(ds);
   const beforeJoin = emp.joiningDate && ds < emp.joiningDate;
 
@@ -1350,52 +1339,51 @@ function renderAttForm() {
     ${beforeJoin ? `<div class="warn" style="margin-top:10px;margin-bottom:0">Selected date is before ${esc(emp.name)}'s Joining Date (${dmy(emp.joiningDate)}).</div>` : ''}
     <div class="grid2" style="margin-top:10px">
       <div><label>Status</label><select id="attSt">${CFG.statuses.map(s => `<option value="${esc(s)}"${s === def.status ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>
-      <div><label>Check-In</label><input type="time" id="attCi" value="${def.status === 'Present' ? minVal(r.start) : ''}"></div>
-      <div><label>Check-Out</label><input type="time" id="attCoTime" value="${def.status === 'Present' ? minVal(r.end) : ''}"></div>
+      <div><label>Check-In</label><input type="time" id="attCi" value="${def.status === 'Present' ? minVal(er.start) : ''}"></div>
+      <div><label>Check-Out</label><input type="time" id="attCoTime" value="${def.status === 'Present' ? minVal(er.end) : ''}"></div>
       <div><label>Remark</label><input type="text" id="attRm" placeholder="Optional" value="${def.holName ? esc(def.holName) : ''}"></div>
     </div>
     <div class="pv" id="attPv"></div>
     <div class="btnrow">
       <button class="primary" id="saveBtn">Save Attendance</button>
-      <button class="skipbtn" id="quickSkipBtn">Skip Day</button>
     </div>`;
 
   $('#attSt').onchange = () => {
     if ($('#attSt').value === 'Present') {
-      if (!$('#attCi').value) $('#attCi').value = minVal(r.start);
-      if (!$('#attCoTime').value) $('#attCoTime').value = minVal(r.end);
+      if (!$('#attCi').value) $('#attCi').value = minVal(er.start);
+      if (!$('#attCoTime').value) $('#attCoTime').value = minVal(er.end);
     }
     updatePreview();
   };
   $('#attCi').oninput = updatePreview;
   $('#attCoTime').oninput = updatePreview;
-  $('#saveBtn').onclick = () => saveAtt(null);
-  $('#quickSkipBtn').onclick = () => saveAtt('Skip');
+  $('#saveBtn').onclick = saveAtt;
   updatePreview();
 }
 
 function updatePreview() {
+  const emp = CFG.employees.find(e => e.id === selEmp);
   const st = $('#attSt').value;
   const isP = st === 'Present';
   const ci = $('#attCi'), coT = $('#attCoTime');
   ci.disabled = !isP; coT.disabled = !isP;
   if (!isP) { ci.value = ''; coT.value = ''; }
-  const r = CFG.rules || {};
+  const er = empShift(emp);
   const im = toMin(ci.value), om = toMin(coT.value);
   let msg = '', kind = '';
   if (isP) {
-    if (r.halfIn != null && im != null && im > r.halfIn) { msg = 'Auto Half Day (after ' + minStr(r.halfIn) + ')'; kind = 'bad'; }
-    else if (r.halfOut != null && om != null && om < r.halfOut) { msg = 'Auto Half Day (before ' + minStr(r.halfOut) + ')'; kind = 'bad'; }
-    else if (r.start != null && im != null && im > r.start) { msg = 'Late'; kind = 'warn'; }
+    if (er.halfIn != null && im != null && im > er.halfIn) { msg = 'Auto Half Day (after ' + minStr(er.halfIn) + ')'; kind = 'bad'; }
+    else if (er.halfOut != null && om != null && om < er.halfOut) { msg = 'Auto Half Day (before ' + minStr(er.halfOut) + ')'; kind = 'bad'; }
+    else if (er.start != null && im != null && im > er.start) { msg = 'Late'; kind = 'warn'; }
     else if (im != null) { msg = 'On time'; kind = 'ok'; }
   }
   const p = $('#attPv'); p.textContent = msg; p.className = 'pv ' + kind;
 }
 
-function saveAtt(forcedStatus) {
+function saveAtt() {
   const emp = CFG.employees.find(e => e.id === selEmp);
   const date = dmyToIso($('#attDate').value);
-  const status = forcedStatus || $('#attSt').value;
+  const status = $('#attSt').value;
   const checkIn = status === 'Present' ? $('#attCi').value : '';
   const checkOut = status === 'Present' ? $('#attCoTime').value : '';
   const remark = $('#attRm').value.trim();
@@ -1406,10 +1394,11 @@ function saveAtt(forcedStatus) {
   if ((CFG.att[emp.id] || {})[date]) return toast('Already marked for this date.');
 
   const r = CFG.rules || {};
+  const er = empShift(emp);
   const dow = new Date(date + 'T12:00:00').getDay();
   const hname = holNameClient(date);
   const offDay = !(r.working || [true,true,true,true,true,true,true])[dow] || !!hname;
-  const opt = applyRulesClient(r, status, checkIn, checkOut, offDay);
+  const opt = applyRulesClient(er, status, checkIn, checkOut, offDay);
   const combinedRemark = opt.remark ? (remark ? remark + ' | ' + opt.remark : opt.remark) : remark;
   const entry = { status: opt.status, checkIn: opt.checkIn, checkOut: opt.checkOut, late: opt.late, remark: combinedRemark };
 
@@ -1417,7 +1406,7 @@ function saveAtt(forcedStatus) {
   CFG.att[emp.id][date] = entry;
   saveLocal(); updateAppBadge();
 
-  let msg = status === 'Skip' ? 'Day Skipped' : 'Saved';
+  let msg = 'Saved';
   if (opt.status !== status) msg = 'Saved as ' + opt.status;
   else if (opt.late) msg = 'Saved (Late)';
   else if (offDay && (status === 'Present' || status === 'Half Day') && (!hname || r.holidayOT !== false)) msg = 'Saved (ET - Extra Day)';
@@ -1445,14 +1434,13 @@ function renderDashboard() {
   if (!$('#attDash')) return;
   const ds = selDate || CFG.today;
   const emps = activeEmps();
-  let p = 0, hd = 0, ab = 0, lv = 0, sk = 0, pend = 0, lateCnt = 0;
+  let p = 0, hd = 0, ab = 0, lv = 0, pend = 0, lateCnt = 0;
   emps.forEach(e => {
     const rec = (CFG.att[e.id] || {})[ds];
     if (!rec) { pend++; return; }
     if (rec.status === 'Present') { p++; if (rec.late) lateCnt++; }
     else if (rec.status === 'Half Day') hd++;
     else if (rec.status === 'Absent') ab++;
-    else if (rec.status === 'Skip') sk++;
     else lv++;
   });
   const total = emps.length;
@@ -1464,7 +1452,6 @@ function renderDashboard() {
     { label: 'Present', val: p, col: '#16a34a' },
     { label: 'Half', val: hd, col: '#f59e0b' },
     { label: 'Off/Leave', val: lv, col: '#7c3aed' },
-    { label: 'Skip', val: sk, col: '#64748b' },
     { label: 'Absent', val: ab, col: '#dc2626' },
     { label: 'Pending', val: pend, col: '#fca5a5' }
   ];
@@ -1511,7 +1498,7 @@ function renderDashboard() {
         ${emps.length ? emps.map(e => {
           const rec = (CFG.att[e.id] || {})[ds];
           return `<div class="emprow${e.id === selEmp ? ' sel' : ''}" data-eid="${esc(e.id)}">
-            <div><b>${esc(e.name)}</b><small>${esc(e.id)}${e.role ? ' · ' + esc(e.role) : ''}</small></div>
+            <div><b>${esc(e.name)}</b><small>${esc(e.id)} · ${esc(shiftText(e))}</small></div>
             <div>${rec ? `<span class="badge ${cls(rec.status)}">${esc(rec.status)}</span>` : `<span class="badge s-NotMarked">Pending</span>`}</div>
           </div>`;
         }).join('') : '<div class="loading" style="padding:16px">No active employees yet.</div>'}
@@ -1694,7 +1681,7 @@ function updateCalFooter(r) {
         <div class="hritem"><div class="hrbar" style="background:#8b5cf6"></div><div><span>Worked Hrs</span><b style="color:#7c3aed">${fmtDur(r.workedMins)}</b></div></div>
       </div>
       <div class="hrpill">
-        <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Skip: ${r.counts['Skip'] || 0}d</span>
+        <span>Present: ${r.counts['Present']}d · Half: ${r.counts['Half Day']}d · Shift: ${esc(shiftText(r.emp))}</span>
         <span>ET (Extra Day): ${r.etDays}d</span>
       </div>
     </div>`;
@@ -1726,7 +1713,7 @@ function drawAttReports() {
       detailHtml = `
       <div class="card">
         <div class="bar" style="margin-bottom:8px">
-          <h3 style="margin:0">${esc(det.emp.name)} (${esc(det.emp.id)}) · Daily Log</h3>
+          <h3 style="margin:0">${esc(det.emp.name)} (${esc(det.emp.id)}) · ${esc(shiftText(det.emp))} · Daily Log</h3>
           <button class="ghost" id="closeLogBtn">Close</button>
         </div>
         <div class="scroll"><table><thead><tr><th>Date</th><th>Day</th><th>Status</th><th>Check-In</th><th>Check-Out</th><th>Late</th><th>Remark</th></tr></thead><tbody>
@@ -1742,20 +1729,20 @@ function drawAttReports() {
   $('#repOut').innerHTML = `
   <div class="card scroll">
     ${rows.length ? `<table><thead><tr>
-      <th>Employee</th><th>Role</th>
+      <th>Employee</th><th>Shift</th>
       <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th><th class="r col-pl">PL</th>
-      <th class="r col-wo">WO</th><th class="r col-h">H</th><th class="r col-sk">SK</th><th class="r col-et">ET</th>
+      <th class="r col-wo">WO</th><th class="r col-h">H</th><th class="r col-et">ET</th>
       <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th><th class="r">Worked</th>
     </tr></thead><tbody>
       ${rows.map(x => `<tr class="clickrow" data-eid="${esc(x.emp.id)}">
         <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)}${x.unmarked ? ` · <span style="color:#b27400">${x.unmarked} unmarked</span>` : ''}</small></td>
-        <td>${esc(x.emp.role) || '-'}</td>
+        <td style="white-space:nowrap;font-size:12px">${esc(shiftText(x.emp))}</td>
         <td class="r col-p">${x.counts['Present']}</td><td class="r col-a">${x.counts['Absent']}</td>
         <td class="r col-hd">${x.counts['Half Day']}</td><td class="r col-pl">${x.counts['Paid Leave']}</td>
         <td class="r col-wo">${x.counts['Week Off']}</td><td class="r col-h">${x.counts['Holiday']}</td>
-        <td class="r col-sk">${x.counts['Skip'] || 0}</td><td class="r col-et">${x.etDays}</td>
-        <td class="r col-late">${x.lateCount}</td><td class="r col-cut">${x.penaltyDays}</td>
-        <td class="r col-days">${x.payableDays}</td><td class="r">${fmtDur(x.workedMins)}</td>
+        <td class="r col-et">${x.etDays}</td><td class="r col-late">${x.lateCount}</td>
+        <td class="r col-cut">${x.penaltyDays}</td><td class="r col-days">${x.payableDays}</td>
+        <td class="r">${fmtDur(x.workedMins)}</td>
       </tr>`).join('')}
     </tbody></table>` : '<div class="loading">No employees found.</div>'}
   </div>
@@ -1773,10 +1760,12 @@ function renderDirectory() {
   $('#main').innerHTML = `
   <div class="bar"><h2>Employee Directory</h2><button class="ghost" id="refBtn">Sync</button></div>
   <div class="card scroll">
-    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Shift Timing</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead><tbody>
       ${CFG.employees.map(e => `<tr>
         <td><b>${esc(e.id)}</b></td><td><b>${esc(e.name)}</b></td>
-        <td>${esc(e.role) || '-'}</td><td>${esc(e.phone) || '-'}</td>
+        <td>${esc(e.role) || '-'}</td>
+        <td style="white-space:nowrap">${esc(shiftText(e))}</td>
+        <td>${esc(e.phone) || '-'}</td>
         <td>${e.joiningDate ? dmy(e.joiningDate) : '-'}</td>
         <td><span class="badge s-${e.status}">${e.status}</span></td>
       </tr>`).join('')}
@@ -1855,7 +1844,7 @@ function drawPayroll() {
       <th class="r col-et">ET Pay</th><th class="r col-adv">Advance</th><th class="r">Net Payable</th>
     </tr></thead><tbody>
       ${rows.map(x => `<tr>
-        <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)} · ${x.emp.status}</small></td>
+        <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)} · ${esc(shiftText(x.emp))}</small></td>
         <td class="r"><input type="number" class="salinp" data-eid="${esc(x.emp.id)}" min="0" step="100" value="${x.salary || 0}"></td>
         <td class="r col-p">${x.counts['Present']}</td>
         <td class="r col-a">${x.counts['Absent']}</td>
@@ -1905,12 +1894,14 @@ async function saveVaultFromPayroll() {
 }
 
 /* =============================================================
-   7. OWNER ONLY: MANAGE EMPLOYEES
+   7. OWNER ONLY: MANAGE EMPLOYEES (WITH INDIVIDUAL SHIFT TIMINGS)
    ============================================================= */
 let editEmpId = '';
 function renderManageEmps() {
   const cur = editEmpId ? CFG.employees.find(e => e.id === editEmpId) : null;
   const curSal = cur ? Number((OWNER.vault[cur.id] && OWNER.vault[cur.id].salary) || 0) : '';
+  const defStart = cur ? minVal(empShift(cur).start) : minVal(CFG.rules.start);
+  const defEnd = cur ? minVal(empShift(cur).end) : minVal(CFG.rules.end);
 
   $('#main').innerHTML = `
   <div class="bar"><h2>Manage Employees <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
@@ -1920,8 +1911,10 @@ function renderManageEmps() {
       <div><label>Full Name *</label><input type="text" id="eName" value="${cur ? esc(cur.name) : ''}" placeholder="Employee name"></div>
       <div><label>Role / Dept</label><input type="text" id="eRole" value="${cur ? esc(cur.role) : ''}" placeholder="e.g. Sales, Accounts"></div>
       <div><label>Phone</label><input type="text" id="ePhone" value="${cur ? esc(cur.phone) : ''}" placeholder="Optional"></div>
-      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur ? cur.joiningDate : CFG.today)}</div>
+      <div><label>Shift Start *</label><input type="time" id="eStart" value="${defStart}"></div>
+      <div><label>Shift End *</label><input type="time" id="eEnd" value="${defEnd}"></div>
       <div><label>Monthly Salary (Owner Only)</label><input type="number" id="eSal" min="0" step="100" value="${curSal}" placeholder="0"></div>
+      <div><label>Joining Date</label>${dateFieldHtml('eJoin', 'eJoinPick', cur ? cur.joiningDate : CFG.today)}</div>
       <div><label>Status</label><select id="eSt"><option value="Active"${!cur || cur.status === 'Active' ? ' selected' : ''}>Active</option><option value="Left"${cur && cur.status === 'Left' ? ' selected' : ''}>Left</option></select></div>
       <div><label>Exit Date (if Left)</label>${dateFieldHtml('eExit', 'eExitPick', cur && cur.exitDate ? cur.exitDate : '')}</div>
     </div>
@@ -1933,12 +1926,13 @@ function renderManageEmps() {
 
   <div class="card scroll">
     <h3>All Employees (${CFG.employees.length})</h3>
-    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Phone</th><th>Joined</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Shift Timing</th><th>Joined</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
       ${CFG.employees.map(e => {
         const sal = Number((OWNER.vault[e.id] && OWNER.vault[e.id].salary) || 0);
         return `<tr>
           <td><b>${esc(e.id)}</b></td><td><b>${esc(e.name)}</b></td>
-          <td>${esc(e.role) || '-'}</td><td>${esc(e.phone) || '-'}</td>
+          <td>${esc(e.role) || '-'}</td>
+          <td style="white-space:nowrap">${esc(shiftText(e))}</td>
           <td>${e.joiningDate ? dmy(e.joiningDate) : '-'}</td>
           <td><span class="badge s-${e.status}">${e.status}</span></td>
           <td class="r"><b>${money(sal)}</b></td>
@@ -1964,6 +1958,8 @@ async function doSaveEmployee() {
   const name = $('#eName').value.trim();
   const role = $('#eRole').value.trim();
   const phone = $('#ePhone').value.trim();
+  const shiftStart = $('#eStart').value;
+  const shiftEnd = $('#eEnd').value;
   const joiningDate = $('#eJoin').value.trim() ? dmyToIso($('#eJoin').value) : '';
   const status = $('#eSt').value;
   const exitDate = (status === 'Left' && $('#eExit').value.trim()) ? dmyToIso($('#eExit').value) : '';
@@ -1976,7 +1972,7 @@ async function doSaveEmployee() {
   try {
     const res = await apiPost({
       action: 'saveEmployee', authToken: OWNER.authToken,
-      id: editEmpId, name, role, phone, joiningDate, status, exitDate
+      id: editEmpId, name, role, phone, shiftStart, shiftEnd, joiningDate, status, exitDate
     });
     const emp = res.employee;
     OWNER.vault[emp.id] = { salary: sal };
@@ -1989,7 +1985,7 @@ async function doSaveEmployee() {
     saveLocal();
     updateAppBadge();
     editEmpId = '';
-    toast('Employee & Salary Saved');
+    toast('Employee, Shift & Salary Saved');
     renderManageEmps();
   } catch (e) {
     toast('Error: ' + (e.message || e), 5000);
@@ -2057,11 +2053,11 @@ function renderSettings() {
   $('#main').innerHTML = `
   <div class="bar"><h2>Settings &amp; Holidays <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
   <div class="card">
-    <h3>OM Nettwear LLP · Attendance &amp; Salary Rules</h3>
+    <h3>OM Nettwear LLP · Default Shift &amp; Salary Rules</h3>
     <div class="grid3">
       <div><label>Salary Basis</label><select id="cBasis"><option value="Calendar Days"${r.basis !== '30 Days' ? ' selected' : ''}>Calendar Days</option><option value="30 Days"${r.basis === '30 Days' ? ' selected' : ''}>30 Days</option></select></div>
-      <div><label>Shift Start</label><input type="time" id="cStart" value="${minVal(r.start)}"></div>
-      <div><label>Shift End</label><input type="time" id="cEnd" value="${minVal(r.end)}"></div>
+      <div><label>Default Shift Start</label><input type="time" id="cStart" value="${minVal(r.start)}"></div>
+      <div><label>Default Shift End</label><input type="time" id="cEnd" value="${minVal(r.end)}"></div>
       <div><label>Half Day If In After</label><input type="time" id="cHIn" value="${minVal(r.halfIn)}"></div>
       <div><label>Half Day If Out Before</label><input type="time" id="cHOut" value="${minVal(r.halfOut)}"></div>
       <div><label>Free Late Days / Month</label><input type="number" id="cFreeL" min="0" value="${r.freeLate != null ? r.freeLate : 4}"></div>
