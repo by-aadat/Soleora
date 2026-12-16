@@ -2018,25 +2018,14 @@ function promptDeleteEmp(empId) {
 }
 
 /* =============================================================
-   8. OWNER ONLY: SALARY & PAYROLL (READ-ONLY SALARY + MARK PAID)
+   8. OWNER ONLY: SALARY & PAYROLL (CLEAN, NO DUPLICATE ADVANCE SECTION)
    ============================================================= */
 function renderPayroll() {
   const nowIso = localTodayIso();
   CFG.today = nowIso;
   const ym = window._ym || ymNow();
-  const emps = CFG.employees;
   $('#main').innerHTML = `
   <div class="bar"><h2>Salary &amp; Payroll <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
-  <div class="card">
-    <h3>Give Salary Advance</h3>
-    <div class="grid3">
-      <div><label>Employee</label><select id="advEmp">${emps.length ? emps.map(e => `<option value="${esc(e.id)}">${esc(e.name)} (${esc(e.id)})</option>`).join('') : '<option value="">No employees</option>'}</select></div>
-      <div><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('advDate', 'advDatePick', nowIso, nowIso)}</div>
-      <div><label>Advance Amount</label><input type="number" id="advAmt" min="0" step="100" placeholder="0.00"></div>
-      <div><label>Remark / Note (optional)</label><input type="text" id="advNote" placeholder="e.g. Cash given for travel"></div>
-    </div>
-    <div class="btnrow"><button class="primary" id="addAdvBtn">Save Advance</button></div>
-  </div>
   <div class="card">
     <div class="row">
       <div style="width:180px"><label>Payroll Month</label><input type="month" id="payYm" value="${ym}"></div>
@@ -2044,18 +2033,8 @@ function renderPayroll() {
   </div>
   <div id="payOut"></div>`;
 
-  bindDateField('advDate', 'advDatePick', null, nowIso);
-  bindCaseFormat('advNote', toSentenceCase);
   $('#refBtn').onclick = () => syncServer(true);
   $('#payYm').onchange = () => { window._ym = $('#payYm').value; drawPayroll(); };
-  $('#addAdvBtn').onclick = () => {
-    submitAdvanceForm($('#advEmp').value, $('#advDate').value, $('#advAmt').value, $('#advNote').value, adv => {
-      $('#advAmt').value = ''; $('#advNote').value = '';
-      const m = adv.date.slice(0, 7);
-      if (m) { window._ym = m; $('#payYm').value = m; }
-      drawPayroll();
-    });
-  };
   drawPayroll();
 }
 
@@ -2088,7 +2067,6 @@ function drawPayroll() {
   const ym = $('#payYm').value;
   if (!ym) return;
   const rows = CFG.employees.map(e => calcEmpMonth(e, ym, false, true));
-  const empById = {}; CFG.employees.forEach(e => empById[e.id] = e);
 
   const totalNet = round2(rows.reduce((a, b) => a + (b.amount || 0), 0));
   const totalAdv = round2(rows.reduce((a, b) => a + (b.advance || 0), 0));
@@ -2096,8 +2074,6 @@ function drawPayroll() {
   const paidRows = rows.filter(x => !!x.paidRec);
   const paidAmt = round2(paidRows.reduce((a, b) => a + (b.amount || 0), 0));
   const pendingAmt = round2(totalNet - paidAmt);
-
-  const monthAdvs = getCombinedAdvances(ym, true);
 
   $('#payOut').innerHTML = `
   <div class="stats">
@@ -2135,24 +2111,10 @@ function drawPayroll() {
       </tr>`).join('')}
       <tr><td colspan="9"><b>Total</b></td><td class="r col-adv"><b>-${money(totalAdv)}</b></td><td class="r"><b>${money(totalNet)}</b></td><td class="r"><b style="color:#15803d">${paidRows.length}/${rows.length} Paid</b></td></tr>
     </tbody></table>` : '<div class="loading">No employees yet. Add employees in Manage Employees.</div>'}
-  </div>
-  <div class="card scroll">
-    <h3>Advances Recorded (${esc(ym)})</h3>
-    ${monthAdvs.length ? `<table><thead><tr><th>Date</th><th>Employee</th><th>Note</th><th class="r">Amount</th><th class="r">Action</th></tr></thead><tbody>
-      ${monthAdvs.map(a => {
-        const em = empById[a.empId];
-        return `<tr><td>${dmy(a.date)}</td><td><b>${esc(em ? em.name : (a.name || a.empId))}</b> <small style="color:var(--mute)">(${esc(a.empId)})</small></td>
-          <td>${esc(a.note) || '-'}</td><td class="r col-adv"><b>${money(a.amount)}</b></td>
-          <td class="r"><button class="danger" data-deladv="${esc(a.id)}" data-src="${a.src}" style="padding:4px 9px;font-size:11.5px">Delete</button></td></tr>`;
-      }).join('')}
-    </tbody></table>` : '<div class="loading" style="padding:14px">No advances given this month.</div>'}
   </div>`;
 
   document.querySelectorAll('#payOut [data-payeid]').forEach(b => {
     b.onclick = () => toggleSalaryPaid(b.dataset.payeid, ym, Number(b.dataset.amt) || 0);
-  });
-  document.querySelectorAll('#payOut [data-deladv]').forEach(b => {
-    b.onclick = () => { if (confirm('Remove this advance entry?')) ownerDeleteAdvance(b.dataset.deladv, b.dataset.src); };
   });
 }
 
