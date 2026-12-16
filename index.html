@@ -15,23 +15,27 @@
   --ink:#2b1919; --mute:#7c5c5c; --line:#fecaca;
   --bg:#fef2f2; --bg-soft:#fff5f5;
   --g1:#991b1b; --g2:#dc2626; --accent:#ef4444; --gold:#f59e0b;
-  --side-bg:linear-gradient(180deg,#1a1416 0%,#100d0e 100%);
-  --side-line:#2b2124; --side-text:#d6cfd2; --side-mute:#8c7c81;
-  --side-hover:rgba(255,255,255,.07);
-  --side-act-bg:rgba(220,38,38,.20); --side-act-bar:#ef4444; --side-act-txt:#ffffff;
+  --side-bg:#fff5f5;
+  --side-line:#fecaca; --side-text:#4a2b2b; --side-mute:#7c5c5c;
+  --side-brand:#991b1b;
+  --side-hover:#fee2e2; --side-hover-txt:#991b1b;
+  --side-act-bg:#fee2e2; --side-act-bar:#dc2626; --side-act-txt:#991b1b;
+  --side-shadow:none;
   --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8;
   --shadow:0 2px 10px rgba(153,27,27,.06);
 }
 
-/* ---------- Owner Mode Executive Theme (Navy + Gold) ---------- */
+/* ---------- Owner Mode Executive Theme (Dark Sidebar + Gold) ---------- */
 body.owner-mode{
   --ink:#1e293b; --mute:#64748b; --line:#e5d5b5;
   --bg:#f5f2ea; --bg-soft:#faf8f3;
   --g1:#0f172a; --g2:#b45309; --accent:#d97706; --gold:#f59e0b;
   --side-bg:linear-gradient(180deg,#0f172a 0%,#080c17 100%);
   --side-line:#1e293b; --side-text:#cbd5e1; --side-mute:#64748b;
-  --side-hover:rgba(245,158,11,.10);
-  --side-act-bg:rgba(245,158,11,.18); --side-act-bar:#f59e0b; --side-act-txt:#fde68a;
+  --side-brand:#fde68a;
+  --side-hover:rgba(245,158,11,.12); --side-hover-txt:#ffffff;
+  --side-act-bg:rgba(245,158,11,.20); --side-act-bar:#f59e0b; --side-act-txt:#fde68a;
+  --side-shadow:4px 0 24px rgba(0,0,0,.22);
   --shadow:0 4px 16px rgba(15,23,42,.08);
 }
 body.owner-mode::before{
@@ -48,34 +52,34 @@ body{
   transition:background .25s ease,color .2s ease;
 }
 
-/* ---------- Dark Professional Sidebar ---------- */
+/* ---------- Sidebar (Light in Staff Mode, Dark Professional in Owner Mode) ---------- */
 aside{
-  width:252px;position:fixed;top:0;bottom:0;left:0;z-index:30;padding:18px 12px;overflow:auto;
+  width:250px;position:fixed;top:0;bottom:0;left:0;z-index:30;padding:18px 12px;overflow:auto;
   color:var(--side-text);background:var(--side-bg);border-right:1px solid var(--side-line);
   transition:transform .18s ease,background .25s ease;display:flex;flex-direction:column;
-  box-shadow:4px 0 24px rgba(0,0,0,.18);
+  box-shadow:var(--side-shadow);
 }
-.backdrop{display:none;position:fixed;inset:0;background:rgba(10,8,10,.52);z-index:28;backdrop-filter:blur(2px)}
-.brand{display:flex;align-items:center;gap:11px;padding:6px 6px 16px;border-bottom:1px solid var(--side-line);margin-bottom:10px}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(43,25,25,.32);z-index:28}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;border-bottom:1px solid var(--side-line);margin-bottom:10px}
 .iconbox{position:relative;display:inline-flex;flex:none}
 .appbadge{
   position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;
-  border-radius:99px;background:#ef4444;color:#ffffff;font-size:10.5px;font-weight:700;
-  display:none;align-items:center;justify-content:center;border:2px solid #161113;
-  box-shadow:0 2px 6px rgba(239,68,68,.5);line-height:1;pointer-events:none;
+  border-radius:99px;background:#dc2626;color:#ffffff;font-size:10.5px;font-weight:700;
+  display:none;align-items:center;justify-content:center;border:2px solid #ffffff;
+  box-shadow:0 2px 6px rgba(220,38,38,.45);line-height:1;pointer-events:none;
 }
-.hero .appbadge,.top .appbadge{border-color:#ffffff}
+body.owner-mode aside .appbadge{border-color:#0f172a}
 .appbadge.show{display:inline-flex}
 .navbadge{
   float:right;min-width:20px;height:20px;padding:0 6px;border-radius:99px;
-  background:#ef4444;color:#ffffff;font-size:11px;font-weight:700;
+  background:#dc2626;color:#ffffff;font-size:11px;font-weight:700;
   display:none;align-items:center;justify-content:center;line-height:1;
 }
 .navbadge.show{display:inline-flex}
-.logo{width:40px;height:40px;border-radius:10px;background:#ffffff;padding:2px;border:1px solid rgba(255,255,255,.16);flex:none;object-fit:contain}
-.brand b{font-size:15.5px;display:block;line-height:1.2;color:#ffffff;letter-spacing:-.2px}
+.logo{width:40px;height:40px;border-radius:10px;background:#ffffff;padding:2px;border:1px solid var(--line);flex:none;object-fit:contain}
+body.owner-mode .logo{border-color:rgba(255,255,255,.18)}
+.brand b{font-size:15.5px;display:block;line-height:1.2;color:var(--side-brand)}
 .brand small{color:var(--side-mute);font-size:11.5px;display:block;margin-top:1px}
-body.owner-mode .brand b{color:#fde68a}
 
 .side-owner-pill{
   display:none;align-items:center;justify-content:center;gap:6px;
@@ -89,10 +93,10 @@ body.owner-mode .side-owner-pill{display:flex}
 .sep{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--side-mute);margin:14px 10px 6px}
 .nav{
   display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;
-  color:var(--side-text);padding:10px 12px;border-radius:9px;font:500 13.5px inherit;cursor:pointer;margin-bottom:3px;
+  color:var(--side-text);padding:9.5px 12px;border-radius:8px;font:500 13.5px inherit;cursor:pointer;margin-bottom:3px;
   transition:background .15s,color .15s,border-color .15s;
 }
-.nav:hover{background:var(--side-hover);color:#ffffff}
+.nav:hover{background:var(--side-hover);color:var(--side-hover-txt)}
 .nav.active{background:var(--side-act-bg);color:var(--side-act-txt);font-weight:600;border-left-color:var(--side-act-bar)}
 .nav.owner-nav{color:#fcd34d}
 .nav.owner-nav:hover{background:rgba(245,158,11,.14);color:#fef3c7}
@@ -108,12 +112,11 @@ body.owner-mode .side-owner-pill{display:flex}
 .ownerbtn:hover{background:rgba(245,158,11,.24);color:#ffffff}
 
 /* ---------- layout ---------- */
-.wrap{margin-left:252px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;transition:background .25s ease}
-.top{display:none;position:sticky;top:0;z-index:25;background:#161113;color:#ffffff;border-bottom:1px solid #2b2124;padding:10px 14px;align-items:center;gap:10px;font-weight:600}
-body.owner-mode .top{background:#0f172a;border-bottom-color:#334155}
-.top button{background:none;border:0;padding:4px;margin:0;color:#ffffff;display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.topdate{margin-left:auto;font-size:11px;font-weight:500;color:#e5e7eb;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);padding:4px 9px;border-radius:99px;display:flex;align-items:center;gap:5px}
-.topown{display:none;font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:#f59e0b;color:#0f172a;letter-spacing:.04em}
+.wrap{margin-left:250px;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;transition:background .25s ease}
+.top{display:none;position:sticky;top:0;z-index:25;background:var(--bg-soft);color:var(--ink);border-bottom:1px solid var(--line);padding:10px 14px;align-items:center;gap:10px;font-weight:600}
+.top button{background:none;border:0;padding:4px;margin:0;color:var(--g1);display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.topdate{margin-left:auto;font-size:11.5px;font-weight:500;color:var(--mute);background:#ffffff;border:1px solid var(--line);padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.topown{display:none;font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:#0f172a;color:#fde68a;border:1px solid #f59e0b;letter-spacing:.04em}
 body.owner-mode .topown{display:inline-flex}
 
 .hero{padding:20px 28px 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
@@ -360,7 +363,7 @@ tr.paidrow td{background:#f0fdf4}
 .s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
 .loading{padding:28px;text-align:center;color:var(--mute);font-size:13.5px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#161113;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#7f1d1d;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(127,29,29,.35)}
 body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a}
 
 @media(max-width:860px){
@@ -397,7 +400,7 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
   <div class="side-owner-pill">★ Owner Mode Active</div>
   <button class="nav active" data-page="mark">Mark Attendance<span class="navbadge" id="bdgNav"></span></button>
   <button class="nav" data-page="adv">Staff Advances</button>
-  <button class="nav" data-page="addemp">Add NEW EMP</button>
+  <button class="nav" data-page="addemp">ADD NEW EMP</button>
   <button class="nav" data-page="cal">Attendance Calendar</button>
   <button class="nav" data-page="rep">Attendance Reports</button>
   <button class="nav" data-page="dir">Employee Directory</button>
@@ -808,7 +811,7 @@ function refreshOwnerUI() {
   const unlocked = !!OWNER;
   document.body.classList.toggle('owner-mode', unlocked);
   const meta = $('#themeMeta');
-  if (meta) meta.setAttribute('content', unlocked ? '#0f172a' : '#161113');
+  if (meta) meta.setAttribute('content', unlocked ? '#0f172a' : '#991b1b');
   $('#ownerNavBox').style.display = unlocked ? 'block' : 'none';
   $('#sideFoot').style.display = unlocked ? 'block' : 'none';
   $('#stealthOwner').classList.toggle('active', unlocked);
@@ -1781,7 +1784,7 @@ function renderAddEmp() {
   const defEnd = minVal(CFG.rules.end);
 
   $('#main').innerHTML = `
-  <div class="bar"><h2>Add NEW EMP</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="bar"><h2>ADD NEW EMP</h2><button class="ghost" id="refBtn">Sync</button></div>
   <div class="card">
     <h3>New Employee Details</h3>
     <div class="grid3">
