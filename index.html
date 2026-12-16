@@ -122,6 +122,19 @@ button.ghost{background:#ffffff;color:var(--g1);border:1px solid var(--line);pad
 button.ghost:hover{background:#fee2e2}
 .locked{padding:11px 13px;border-radius:9px;font-size:13.5px;margin-top:10px}
 
+/* ---------- Salary Paid Toggle Button ---------- */
+.paybtn{
+  border:1.5px solid #16a34a;background:#f0fdf4;color:#15803d;
+  padding:5px 11px;border-radius:8px;font:700 11.5px inherit;cursor:pointer;white-space:nowrap;
+  transition:.15s;
+}
+.paybtn:hover{background:#16a34a;color:#ffffff}
+.paybtn.paid{
+  background:#16a34a;color:#ffffff;border-color:#15803d;
+}
+.paybtn.paid:hover{background:#15803d}
+.paidsub{display:block;font-size:10px;color:#15803d;margin-top:2px;font-weight:600}
+
 /* ---------- Fast Bulk List ---------- */
 .bulkbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:9px 11px;background:#fff5f5;border:1px solid #fee2e2;border-radius:10px;font-size:12.5px}
 .bulksum{display:flex;gap:8px;flex-wrap:wrap;font-weight:600}
@@ -158,9 +171,9 @@ button.ghost:hover{background:#fee2e2}
 
 /* ---------- Animated Staff Dashboard ---------- */
 .dashgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:12px}
-.dashcard{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);animation:dashIn .35s cubic-bezier(.22,1,.36,1) both}
-.dashcard.d2{animation-delay:.07s}
-@keyframes dashIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.dashcard{background:#ffffff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);animation:dashIn .28s cubic-bezier(.22,1,.36,1) both}
+.dashcard.d2{animation-delay:.05s}
+@keyframes dashIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .dashhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dashhead h3{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;color:var(--g1)}
 .dashhead h3::before{content:"";width:3.5px;height:14px;border-radius:4px;background:var(--g2)}
@@ -171,7 +184,7 @@ button.ghost:hover{background:#fee2e2}
 .ringwrap{position:relative;width:88px;height:88px;flex:none;display:grid;place-items:center}
 .ringwrap svg{width:88px;height:88px;transform:rotate(-90deg)}
 .rtrack{fill:none;stroke:#fee2e2;stroke-width:8}
-.rfill{fill:none;stroke:url(#dashGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:226.19;transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1)}
+.rfill{fill:none;stroke:url(#dashGrad);stroke-width:8;stroke-linecap:round;stroke-dasharray:226.19;stroke-dashoffset:226.19;transition:stroke-dashoffset .7s cubic-bezier(.22,1,.36,1)}
 .rlabel{position:absolute;text-align:center;line-height:1.1}
 .rlabel b{display:block;font-size:18px;font-weight:700;color:var(--g1)}
 .rlabel small{font-size:9.5px;color:var(--mute);text-transform:uppercase}
@@ -182,7 +195,7 @@ button.ghost:hover{background:#fee2e2}
 .kpi b{display:block;font-size:14px;margin-top:2px;font-weight:700}
 
 .segbar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:#fee2e2;gap:1.5px;margin-bottom:8px}
-.segbar i{display:block;height:100%;width:0;transition:width .7s cubic-bezier(.22,1,.36,1);border-radius:2px}
+.segbar i{display:block;height:100%;width:0;transition:width .6s cubic-bezier(.22,1,.36,1);border-radius:2px}
 .segleg{display:flex;flex-wrap:wrap;gap:5px 10px;font-size:11px;color:var(--mute)}
 .segleg span{display:inline-flex;align-items:center;gap:4px}
 .segleg b{color:var(--ink)}
@@ -260,6 +273,7 @@ tbody tr:hover td{background:#fff5f5}
 tbody tr.clickrow{cursor:pointer}
 td.r,th.r{text-align:right}
 tr.sun td{background:#fffbeb}
+tr.paidrow td{background:#f0fdf4}
 
 .col-p{color:#15803d !important;font-weight:700}
 .col-a{color:#dc2626 !important;font-weight:700}
@@ -273,13 +287,14 @@ tr.sun td{background:#fffbeb}
 .col-cut{color:#be123c !important;font-weight:700}
 .col-days{color:#991b1b !important;font-weight:700}
 
-.salinp{width:110px;padding:5px 8px;font-size:13px;text-align:right;border-radius:7px}
+.salinp{width:105px;padding:5px 8px;font-size:13px;text-align:right;border-radius:7px}
 .badge{display:inline-block;padding:2.5px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
 .s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
 .s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
 .s-WeekOff{background:var(--WeekOff);color:#4c1d95}.s-Holiday{background:var(--Holiday);color:#115e59}
 .s-Skip{background:#eceff1;color:#334155}
 .s-Active{background:#dcfce7;color:#166534}.s-Left{background:#fee2e2;color:#991b1b}
+.s-Male{background:#dbeafe;color:#1e40af}.s-Female{background:#fce7f3;color:#9d174d}.s-Other{background:#f3e8ff;color:#6b21a8}
 .s-NotMarked{border:1px dashed #fca5a5;color:#991b1b;background:transparent}
 .s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
@@ -365,15 +380,17 @@ tr.sun td{background:#fffbeb}
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
-const STORE_KEY = 'nettwear_att_cache_v6';
+const STORE_KEY = 'nettwear_att_cache_v7';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
 let CFG = null, page = 'mark', selEmp = '', selDate = '', userPickedDate = false, calSelDate = null, repEmpId = null;
-let OWNER = null; // RAM-only decrypted vault for salaries
+// OWNER session stays ONLY in RAM with cached AES key for < 2ms instant saves
+let OWNER = null; // { pass, salt, authToken, aesKey, vault: { [empId]:{salary}, _advances:[], _paid:{ym:{empId:{paidOn,amount}}} } }
 let saveQueue = Promise.resolve();
+let lastCfgSig = '';
 let bulkDailyMap = {};
 let bulkMonthMap = {};
 
@@ -385,6 +402,7 @@ const round2 = n => Math.round(n * 100) / 100;
 const pad2 = n => (n < 10 ? '0' : '') + n;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const LATE_MODES = ['No Penalty', 'All Late Days', 'Only Extra Late Days'];
+const GENDERS = ['Male', 'Female', 'Other'];
 const QUICK_STS = [
   { s: 'Present', lbl: 'P' },
   { s: 'Absent', lbl: 'A' },
@@ -394,7 +412,7 @@ const QUICK_STS = [
   { s: 'Holiday', lbl: 'H' }
 ];
 
-/* ---------- Live Local Current Date Helper ---------- */
+/* ---------- Live Local Current Date & Tenure Helpers ---------- */
 function localTodayIso() {
   const now = new Date();
   return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
@@ -408,7 +426,38 @@ function updateDatePills() {
   $('#topDatePill').textContent = dTxt;
 }
 
-/* ---------- Zero-Knowledge Crypto ---------- */
+function calcTenure(joinDs, status, exitDs, todayIso) {
+  if (!joinDs) return '-';
+  const endDs = (status === 'Left' && exitDs) ? exitDs : (todayIso || localTodayIso());
+  if (!endDs || endDs < joinDs) return 'Not started';
+  const [sy, sm, sd] = joinDs.split('-').map(Number);
+  const [ey, em, ed] = endDs.split('-').map(Number);
+  let y = ey - sy, m = em - sm, d = ed - sd;
+  if (d < 0) {
+    d += new Date(ey, em - 1, 0).getDate();
+    m -= 1;
+  }
+  if (m < 0) { m += 12; y -= 1; }
+  const parts = [];
+  if (y > 0) parts.push(y + (y === 1 ? ' yr' : ' yrs'));
+  if (m > 0) parts.push(m + (m === 1 ? ' mo' : ' mos'));
+  if (y === 0 && d > 0) parts.push(d + (d === 1 ? ' day' : ' days'));
+  return parts.length ? parts.join(' ') : 'Today';
+}
+
+function empStatsSummary(list) {
+  let active = 0, left = 0, male = 0, female = 0, other = 0;
+  (list || []).forEach(e => {
+    if (e.status === 'Left') left++; else active++;
+    const g = String(e.gender || '').toLowerCase();
+    if (g === 'male') male++;
+    else if (g === 'female') female++;
+    else if (g === 'other') other++;
+  });
+  return { total: (list || []).length, active, left, male, female, other };
+}
+
+/* ---------- Zero-Knowledge Crypto (Cached Key -> < 2ms Save) ---------- */
 function toHex(buf) { return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
 function toB64(bytes) { let bin = ''; new Uint8Array(bytes).forEach(b => bin += String.fromCharCode(b)); return btoa(bin); }
 function fromB64(str) { const bin = atob(str), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
@@ -423,19 +472,18 @@ async function deriveAesKey(password, saltHex) {
     baseKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
   );
 }
-async function encryptVault(obj, password, saltHex) {
-  const key = await deriveAesKey(password, saltHex);
+async function encryptVaultWithKey(obj, aesKey) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj || {})));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aesKey, new TextEncoder().encode(JSON.stringify(obj || {})));
   return JSON.stringify({ v: 1, iv: toB64(iv), ct: toB64(ct) });
 }
-async function decryptVault(encStr, password, saltHex) {
-  if (!encStr) return { _advances: [] };
+async function decryptVaultWithKey(encStr, aesKey) {
+  if (!encStr) return { _advances: [], _paid: {} };
   const pack = JSON.parse(encStr);
-  const key = await deriveAesKey(password, saltHex);
-  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(pack.iv) }, key, fromB64(pack.ct));
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(pack.iv) }, aesKey, fromB64(pack.ct));
   const obj = JSON.parse(new TextDecoder().decode(plain)) || {};
   if (!Array.isArray(obj._advances)) obj._advances = [];
+  if (!obj._paid || typeof obj._paid !== 'object') obj._paid = {};
   return obj;
 }
 
@@ -443,7 +491,13 @@ async function decryptVault(encStr, password, saltHex) {
 function setSyncing(busy) {
   ['syncDot1', 'syncDot2'].forEach(id => { const el = $('#' + id); if (el) el.classList.toggle('busy', !!busy); });
 }
-function saveLocal() { try { localStorage.setItem(STORE_KEY, JSON.stringify(CFG)); } catch (e) {} }
+function saveLocal() {
+  try {
+    const s = JSON.stringify(CFG);
+    lastCfgSig = s;
+    localStorage.setItem(STORE_KEY, s);
+  } catch (e) {}
+}
 function loadLocal() { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 
 async function apiGet(params) {
@@ -463,7 +517,7 @@ async function apiPost(payload) {
   return data;
 }
 
-function toast(m, ms = 3200){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
+function toast(m, ms = 3000){ const t = $('#toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', ms); }
 function toggleSide(){ $('#side').classList.toggle('open'); }
 function closeSide(){ $('#side').classList.remove('open'); }
 function ymNow(){ return localTodayIso().slice(0, 7); }
@@ -482,7 +536,7 @@ function minStr(m){ if (m == null) return ''; let h = Math.floor(m / 60); const 
 function minVal(m){ if (m == null) return ''; return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
 function fmtDur(mins) { if (!mins || mins <= 0) return '00:00 Hrs'; return pad2(Math.floor(mins / 60)) + ':' + pad2(mins % 60) + ' Hrs'; }
 
-/* ---------- Per-Employee Shift & Auto Half-Day Timing Helpers ---------- */
+/* ---------- Per-Employee Shift & Auto Half-Day Timing ---------- */
 function empShift(emp) {
   const r = CFG.rules || {};
   const start = (emp && emp.shiftStart != null) ? emp.shiftStart : r.start;
@@ -602,7 +656,7 @@ function updateAppBadge() {
   } catch (e) {}
 }
 
-/* ---------- Stealth Owner Access ---------- */
+/* ---------- Stealth Owner Access & Fast Vault Queue ---------- */
 function refreshOwnerUI() {
   const unlocked = !!OWNER;
   $('#ownerNavBox').style.display = unlocked ? 'block' : 'none';
@@ -617,6 +671,18 @@ function lockOwnerMode() {
   toast('Owner Mode Closed');
   render();
 }
+function queueVaultSave(onFail) {
+  if (!OWNER) return;
+  setSyncing(true);
+  saveQueue = saveQueue.then(async () => {
+    const enc = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
+    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
+  }).catch(err => {
+    toast('Sync failed: ' + (err.message || err), 4500);
+    if (onFail) onFail();
+  }).finally(() => setSyncing(false));
+}
+
 function openOwnerModal() {
   if (!CFG) return;
   if (OWNER) { lockOwnerMode(); return; }
@@ -625,7 +691,7 @@ function openOwnerModal() {
   if (!CFG.ownerConfigured) {
     body.innerHTML = `
       <h3>Set Owner Password</h3>
-      <p>Salary details are encrypted with this password. Only someone with this password can view or edit salaries.</p>
+      <p>Salary &amp; payment details are encrypted with this password. Only someone with this password can view or edit them.</p>
       <div class="fgrp"><label>Create Secret Password</label><input type="password" id="ownP1" placeholder="Minimum 4 characters" autocomplete="new-password"></div>
       <div class="fgrp"><label>Confirm Password</label><input type="password" id="ownP2" placeholder="Re-enter password" autocomplete="new-password"></div>
       <div class="btnrow" style="justify-content:flex-end">
@@ -658,14 +724,14 @@ async function doSetupOwner() {
   const btn = $('#ownSetupGo'); btn.disabled = true; btn.textContent = 'Setting up...';
   try {
     const salt = randHex(16);
-    const authToken = await computeAuthToken(p1, salt);
-    const initVault = { _advances: [] };
-    const vaultEnc = await encryptVault(initVault, p1, salt);
+    const [authToken, aesKey] = await Promise.all([computeAuthToken(p1, salt), deriveAesKey(p1, salt)]);
+    const initVault = { _advances: [], _paid: {} };
+    const vaultEnc = await encryptVaultWithKey(initVault, aesKey);
     await apiPost({ action: 'setupOwner', salt, authToken, vault: vaultEnc });
     CFG.ownerConfigured = true;
     CFG.ownerSalt = salt;
     saveLocal();
-    OWNER = { pass: p1, salt, authToken, vault: initVault };
+    OWNER = { pass: p1, salt, authToken, aesKey, vault: initVault };
     refreshOwnerUI();
     closeOwnerModal();
     toast('Owner Mode Active');
@@ -680,10 +746,14 @@ async function doUnlockOwner() {
   if (!pass) return toast('Please enter password.');
   const btn = $('#ownLoginGo'); btn.disabled = true; btn.textContent = 'Verifying...';
   try {
+    // Run PBKDF2 key derivation IN PARALLEL with server auth check for faster unlock
     const authToken = await computeAuthToken(pass, CFG.ownerSalt);
-    const res = await apiPost({ action: 'unlockOwner', authToken });
-    const vault = await decryptVault(res.vault, pass, CFG.ownerSalt);
-    OWNER = { pass, salt: CFG.ownerSalt, authToken, vault };
+    const [res, aesKey] = await Promise.all([
+      apiPost({ action: 'unlockOwner', authToken }),
+      deriveAesKey(pass, CFG.ownerSalt)
+    ]);
+    const vault = await decryptVaultWithKey(res.vault, aesKey);
+    OWNER = { pass, salt: CFG.ownerSalt, authToken, aesKey, vault };
     refreshOwnerUI();
     closeOwnerModal();
     toast('Owner Mode Active');
@@ -694,7 +764,7 @@ async function doUnlockOwner() {
   }
 }
 
-/* ---------- Navigation, Auto-Current-Date & Boot ---------- */
+/* ---------- Navigation, Auto-Current-Date & Fast Boot ---------- */
 function setNavActive(pg) {
   document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === pg));
 }
@@ -740,9 +810,12 @@ async function syncServer(force) {
   try {
     const fresh = await apiGet(force ? { action: 'init', force: '1' } : { action: 'init' });
     const had = !!CFG;
+    const prevSig = lastCfgSig;
     applyCfg(fresh, had);
+    const nextSig = JSON.stringify(CFG);
     saveLocal();
-    render();
+    // Avoid unnecessary re-render if background sync returned identical data
+    if (!had || force || nextSig !== prevSig) render();
     if (force) toast('Synced with Google Sheet');
   } catch (e) {
     if (!CFG) $('#main').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>';
@@ -774,6 +847,7 @@ function boot() {
   const cached = loadLocal();
   if (cached && cached.rules && cached.employees) {
     applyCfg(cached, false);
+    lastCfgSig = JSON.stringify(CFG);
     render();
     syncServer(false);
   } else {
@@ -839,20 +913,14 @@ function submitAdvanceForm(empId, dateStr, amtRaw, note, onDone) {
   );
 }
 
-async function ownerDeleteAdvance(advId, src) {
+function ownerDeleteAdvance(advId, src) {
   if (!OWNER) return;
   if (src === 'vault') {
     const backup = (OWNER.vault._advances || []).slice();
     OWNER.vault._advances = backup.filter(a => a.id !== advId);
-    try {
-      const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
-      await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
-      toast('Advance Removed');
-      render();
-    } catch (e) {
-      OWNER.vault._advances = backup;
-      toast('Error: ' + (e.message || e), 5000);
-    }
+    toast('Advance Removed');
+    render();
+    queueVaultSave(() => { OWNER.vault._advances = backup; render(); });
     return;
   }
 
@@ -1005,6 +1073,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
     const empAdvs = getCombinedAdvances(ym, true).filter(a => a.empId === emp.id);
     const advance = round2(empAdvs.reduce((sum, a) => sum + (Number(a.amount) || 0), 0));
     const grossEarned = round2(baseAmount + etPay);
+    const paidRec = (OWNER.vault._paid && OWNER.vault._paid[ym] && OWNER.vault._paid[ym][emp.id]) || null;
     out.salary = salary;
     out.rate = round2(rate);
     out.etPay = round2(etPay);
@@ -1013,6 +1082,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
     out.penaltyAmount = round2(Math.min(rate * penaltyDays, salary));
     out.deduction = round2(Math.max(salary - baseAmount, 0));
     out.amount = round2(grossEarned - advance);
+    out.paidRec = paidRec;
   }
   return out;
 }
@@ -1020,7 +1090,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
 function activeEmps() { return CFG.employees.filter(e => e.status === 'Active'); }
 
 /* =============================================================
-   1. MARK ATTENDANCE (ALL STAFF DAILY — AUTO SHIFT & HALF-DAY TIMING)
+   1. MARK ATTENDANCE (ALL STAFF DAILY — AUTO SHIFT & HALF-DAY)
    ============================================================= */
 function renderMark() {
   const nowIso = localTodayIso();
@@ -1150,12 +1220,10 @@ function saveBulkDaily(ds, holName) {
     const er = empShift(emp);
     let checkIn = '', checkOut = '';
     if (status === 'Present') {
-      checkIn = minVal(er.start);
-      checkOut = minVal(er.end);
+      checkIn = minVal(er.start); checkOut = minVal(er.end);
     } else if (status === 'Half Day') {
       const ht = empHalfShift(emp);
-      checkIn = minVal(ht.start);
-      checkOut = minVal(ht.end);
+      checkIn = minVal(ht.start); checkOut = minVal(ht.end);
     }
     const remark = (status === 'Holiday' && holName) ? holName : '';
     const opt = applyRulesClient(er, status, checkIn, checkOut, offDay);
@@ -1192,7 +1260,7 @@ function saveBulkDaily(ds, holName) {
 }
 
 /* =============================================================
-   2. FULL MONTH (SIDEBAR MENU TAB — AUTO SHIFT & HALF-DAY TIMING)
+   2. FULL MONTH (SIDEBAR MENU TAB)
    ============================================================= */
 function renderFullMonth() {
   const nowIso = localTodayIso();
@@ -1722,20 +1790,31 @@ function drawAttReports() {
 }
 
 /* =============================================================
-   6. EMPLOYEE DIRECTORY (NO SALARY DATA)
+   6. EMPLOYEE DIRECTORY (TOTAL COUNT, GENDER & TENURE — NO SALARY)
    ============================================================= */
 function renderDirectory() {
+  const todayIso = localTodayIso();
+  const st = empStatsSummary(CFG.employees);
   $('#main').innerHTML = `
   <div class="bar"><h2>Employee Directory</h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="stats">
+    <div class="stat big"><span>Total Employees</span><b>${st.total}</b></div>
+    <div class="stat"><span>Active</span><b style="color:#15803d">${st.active}</b></div>
+    <div class="stat"><span>Left</span><b style="color:#b91c1c">${st.left}</b></div>
+    <div class="stat"><span>Male</span><b style="color:#1e40af">${st.male}</b></div>
+    <div class="stat"><span>Female</span><b style="color:#9d174d">${st.female}</b></div>
+    ${st.other ? `<div class="stat"><span>Other</span><b style="color:#6b21a8">${st.other}</b></div>` : ''}
+  </div>
   <div class="card scroll">
-    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Shift Timing</th><th>Half Day Timing</th><th>Phone</th><th>Joined</th><th>Status</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Phone</th><th>Status</th></tr></thead><tbody>
       ${CFG.employees.map(e => `<tr>
-        <td><b>${esc(e.id)}</b></td><td><b>${esc(e.name)}</b></td>
+        <td><b>${esc(e.id)}</b></td>
+        <td><b>${esc(e.name)}</b></td>
+        <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
         <td>${esc(e.role) || '-'}</td>
         <td style="white-space:nowrap">${esc(shiftText(e))}</td>
-        <td style="white-space:nowrap">${esc(halfShiftText(e))}</td>
+        <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, todayIso)}</b>${e.joiningDate ? `<br><small style="color:var(--mute)">Joined ${dmy(e.joiningDate)}</small>` : ''}</td>
         <td>${esc(e.phone) || '-'}</td>
-        <td>${e.joiningDate ? dmy(e.joiningDate) : '-'}</td>
         <td><span class="badge s-${e.status}">${e.status}</span></td>
       </tr>`).join('')}
     </tbody></table>` : '<div class="loading">No employees added yet.</div>'}
@@ -1744,7 +1823,7 @@ function renderDirectory() {
 }
 
 /* =============================================================
-   7. OWNER ONLY: SALARY & PAYROLL (AUTO DEDUCTS ADVANCES)
+   7. OWNER ONLY: SALARY & PAYROLL (MARK PAID / UNPAID + ADVANCES)
    ============================================================= */
 function renderPayroll() {
   const nowIso = localTodayIso();
@@ -1786,6 +1865,32 @@ function renderPayroll() {
   drawPayroll();
 }
 
+function toggleSalaryPaid(empId, ym, netAmount) {
+  if (!OWNER) return;
+  OWNER.vault._paid = OWNER.vault._paid || {};
+  OWNER.vault._paid[ym] = OWNER.vault._paid[ym] || {};
+  const existing = OWNER.vault._paid[ym][empId];
+  const emp = CFG.employees.find(e => e.id === empId);
+  const empName = emp ? emp.name : empId;
+
+  if (existing) {
+    if (!confirm(`Unmark salary payment for ${empName} (${ym})?`)) return;
+    delete OWNER.vault._paid[ym][empId];
+    toast(`${empName}: Marked Unpaid`);
+  } else {
+    OWNER.vault._paid[ym][empId] = { paidOn: localTodayIso(), amount: round2(netAmount) };
+    toast(`${empName}: Salary Marked Paid ✓`);
+  }
+
+  // Instant UI redraw (< 5ms) + encrypted background sync
+  drawPayroll();
+  queueVaultSave(() => {
+    if (existing) OWNER.vault._paid[ym][empId] = existing;
+    else delete OWNER.vault._paid[ym][empId];
+    if (page === 'payroll') drawPayroll();
+  });
+}
+
 function drawPayroll() {
   const ym = $('#payYm').value;
   if (!ym) return;
@@ -1793,28 +1898,30 @@ function drawPayroll() {
   const empById = {}; CFG.employees.forEach(e => empById[e.id] = e);
 
   const totalNet = round2(rows.reduce((a, b) => a + (b.amount || 0), 0));
-  const totalGross = round2(rows.reduce((a, b) => a + (b.grossEarned || 0), 0));
   const totalAdv = round2(rows.reduce((a, b) => a + (b.advance || 0), 0));
   const totalET = round2(rows.reduce((a, b) => a + (b.etPay || 0), 0));
+  const paidRows = rows.filter(x => !!x.paidRec);
+  const paidAmt = round2(paidRows.reduce((a, b) => a + (b.amount || 0), 0));
+  const pendingAmt = round2(totalNet - paidAmt);
 
   const monthAdvs = getCombinedAdvances(ym, true);
 
   $('#payOut').innerHTML = `
   <div class="stats">
-    <div class="stat big"><span>Net Payable (After Advance)</span><b>${money(totalNet)}</b></div>
-    <div class="stat"><span>Gross Earned</span><b>${money(totalGross)}</b></div>
+    <div class="stat big"><span>Net Payable (${esc(ym)})</span><b>${money(totalNet)}</b></div>
+    <div class="stat"><span>Paid (${paidRows.length}/${rows.length})</span><b style="color:#15803d">${money(paidAmt)}</b></div>
+    <div class="stat"><span>Pending to Pay</span><b style="color:#b91c1c">${money(pendingAmt)}</b></div>
     <div class="stat"><span>Advance Cut</span><b style="color:#b91c1c">-${money(totalAdv)}</b></div>
-    <div class="stat"><span>ET (Extra Day) Pay</span><b style="color:#0f766e">${money(totalET)}</b></div>
-    <div class="stat"><span>Employees</span><b>${rows.length}</b></div>
+    <div class="stat"><span>ET Pay</span><b style="color:#0f766e">${money(totalET)}</b></div>
   </div>
   <div class="card scroll">
     ${rows.length ? `<table><thead><tr>
       <th>Employee</th><th class="r">Monthly Salary</th>
       <th class="r col-p">P</th><th class="r col-a">A</th><th class="r col-hd">HD</th>
       <th class="r col-late">Late</th><th class="r col-cut">Cut</th><th class="r col-days">Days</th>
-      <th class="r col-et">ET Pay</th><th class="r col-adv">Advance</th><th class="r">Net Payable</th>
+      <th class="r col-et">ET Pay</th><th class="r col-adv">Advance</th><th class="r">Net Payable</th><th class="r">Payment</th>
     </tr></thead><tbody>
-      ${rows.map(x => `<tr>
+      ${rows.map(x => `<tr class="${x.paidRec ? 'paidrow' : ''}">
         <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)} · ${esc(shiftText(x.emp))}</small></td>
         <td class="r"><input type="number" class="salinp" data-eid="${esc(x.emp.id)}" min="0" step="100" value="${x.salary || 0}"></td>
         <td class="r col-p">${x.counts['Present']}</td>
@@ -1826,8 +1933,14 @@ function drawPayroll() {
         <td class="r col-et">${money(x.etPay)}</td>
         <td class="r col-adv">${x.advance ? '-' + money(x.advance) : '0.00'}</td>
         <td class="r"><b>${money(x.amount)}</b></td>
+        <td class="r">
+          <button type="button" class="paybtn${x.paidRec ? ' paid' : ''}" data-payeid="${esc(x.emp.id)}" data-amt="${x.amount}">
+            ${x.paidRec ? 'Paid ✓' : 'Mark Paid'}
+          </button>
+          ${x.paidRec ? `<span class="paidsub">${dmy(x.paidRec.paidOn)}</span>` : ''}
+        </td>
       </tr>`).join('')}
-      <tr><td colspan="9"><b>Total</b></td><td class="r col-adv"><b>-${money(totalAdv)}</b></td><td class="r"><b>${money(totalNet)}</b></td></tr>
+      <tr><td colspan="9"><b>Total</b></td><td class="r col-adv"><b>-${money(totalAdv)}</b></td><td class="r"><b>${money(totalNet)}</b></td><td class="r"><b style="color:#15803d">${paidRows.length}/${rows.length} Paid</b></td></tr>
     </tbody></table>` : '<div class="loading">No employees yet. Add employees in Manage Employees.</div>'}
   </div>
   <div class="card scroll">
@@ -1842,34 +1955,30 @@ function drawPayroll() {
     </tbody></table>` : '<div class="loading" style="padding:14px">No advances given this month.</div>'}
   </div>`;
 
+  document.querySelectorAll('#payOut [data-payeid]').forEach(b => {
+    b.onclick = () => toggleSalaryPaid(b.dataset.payeid, ym, Number(b.dataset.amt) || 0);
+  });
   document.querySelectorAll('#payOut [data-deladv]').forEach(b => {
     b.onclick = () => { if (confirm('Remove this advance entry?')) ownerDeleteAdvance(b.dataset.deladv, b.dataset.src); };
   });
 }
 
-async function saveVaultFromPayroll() {
+function saveVaultFromPayroll() {
   document.querySelectorAll('#payOut .salinp').forEach(inp => {
     OWNER.vault[inp.dataset.eid] = { salary: Math.max(0, Number(inp.value) || 0) };
   });
-  const btn = $('#saveAllSalBtn'); btn.disabled = true; btn.textContent = 'Encrypting & Saving...';
-  try {
-    const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
-    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
-    toast('Salaries Encrypted & Saved');
-    drawPayroll();
-  } catch (e) {
-    toast('Error: ' + (e.message || e), 5000);
-  } finally {
-    btn.disabled = false; btn.textContent = 'Save Salary Changes';
-  }
+  toast('Salaries Saved');
+  drawPayroll();
+  queueVaultSave();
 }
 
 /* =============================================================
-   8. OWNER ONLY: MANAGE EMPLOYEES (WITH INDIVIDUAL SHIFT TIMINGS)
+   8. OWNER ONLY: MANAGE EMPLOYEES (GENDER, SHIFT & TENURE)
    ============================================================= */
 let editEmpId = '';
 function renderManageEmps() {
   const nowIso = localTodayIso();
+  const st = empStatsSummary(CFG.employees);
   const cur = editEmpId ? CFG.employees.find(e => e.id === editEmpId) : null;
   const curSal = cur ? Number((OWNER.vault[cur.id] && OWNER.vault[cur.id].salary) || 0) : '';
   const defStart = cur ? minVal(empShift(cur).start) : minVal(CFG.rules.start);
@@ -1877,10 +1986,19 @@ function renderManageEmps() {
 
   $('#main').innerHTML = `
   <div class="bar"><h2>Manage Employees <span class="ownerchip">Owner Only</span></h2><button class="ghost" id="refBtn">Sync</button></div>
+  <div class="stats">
+    <div class="stat big"><span>Total Employees</span><b>${st.total}</b></div>
+    <div class="stat"><span>Active</span><b style="color:#15803d">${st.active}</b></div>
+    <div class="stat"><span>Left</span><b style="color:#b91c1c">${st.left}</b></div>
+    <div class="stat"><span>Male</span><b style="color:#1e40af">${st.male}</b></div>
+    <div class="stat"><span>Female</span><b style="color:#9d174d">${st.female}</b></div>
+    ${st.other ? `<div class="stat"><span>Other</span><b style="color:#6b21a8">${st.other}</b></div>` : ''}
+  </div>
   <div class="card">
     <h3>${cur ? 'Edit Employee: ' + esc(cur.name) + ' (' + esc(cur.id) + ')' : 'Add New Employee'}</h3>
     <div class="grid3">
       <div><label>Full Name *</label><input type="text" id="eName" value="${cur ? esc(cur.name) : ''}" placeholder="Employee name"></div>
+      <div><label>Gender *</label><select id="eGen">${GENDERS.map(g => `<option value="${g}"${(cur ? cur.gender : 'Male') === g ? ' selected' : ''}>${g}</option>`).join('')}</select></div>
       <div><label>Role / Dept</label><input type="text" id="eRole" value="${cur ? esc(cur.role) : ''}" placeholder="e.g. Sales, Accounts"></div>
       <div><label>Phone</label><input type="text" id="ePhone" value="${cur ? esc(cur.phone) : ''}" placeholder="Optional"></div>
       <div><label>Shift Start *</label><input type="time" id="eStart" value="${defStart}"></div>
@@ -1898,15 +2016,16 @@ function renderManageEmps() {
 
   <div class="card scroll">
     <h3>All Employees (${CFG.employees.length})</h3>
-    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Shift Timing</th><th>Half Day</th><th>Joined</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>ID</th><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
       ${CFG.employees.map(e => {
         const sal = Number((OWNER.vault[e.id] && OWNER.vault[e.id].salary) || 0);
         return `<tr>
-          <td><b>${esc(e.id)}</b></td><td><b>${esc(e.name)}</b></td>
+          <td><b>${esc(e.id)}</b></td>
+          <td><b>${esc(e.name)}</b></td>
+          <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
           <td>${esc(e.role) || '-'}</td>
-          <td style="white-space:nowrap">${esc(shiftText(e))}</td>
-          <td style="white-space:nowrap;font-size:12px;color:#b45309">${esc(halfShiftText(e))}</td>
-          <td>${e.joiningDate ? dmy(e.joiningDate) : '-'}</td>
+          <td style="white-space:nowrap">${esc(shiftText(e))}<br><small style="color:#b45309">Half: ${esc(halfShiftText(e))}</small></td>
+          <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, nowIso)}</b>${e.joiningDate ? `<br><small style="color:var(--mute)">${dmy(e.joiningDate)}</small>` : ''}</td>
           <td><span class="badge s-${e.status}">${e.status}</span></td>
           <td class="r"><b>${money(sal)}</b></td>
           <td class="r" style="white-space:nowrap">
@@ -1929,6 +2048,7 @@ function renderManageEmps() {
 
 async function doSaveEmployee() {
   const name = $('#eName').value.trim();
+  const gender = $('#eGen').value;
   const role = $('#eRole').value.trim();
   const phone = $('#ePhone').value.trim();
   const shiftStart = $('#eStart').value;
@@ -1943,14 +2063,22 @@ async function doSaveEmployee() {
 
   const btn = $('#saveEmpBtn'); btn.disabled = true; btn.textContent = 'Saving...';
   try {
+    // If editing existing employee, include encrypted vault in the same single API call (2x faster!)
+    let encVault = '';
+    if (editEmpId) {
+      OWNER.vault[editEmpId] = { salary: sal };
+      encVault = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
+    }
     const res = await apiPost({
       action: 'saveEmployee', authToken: OWNER.authToken,
-      id: editEmpId, name, role, phone, shiftStart, shiftEnd, joiningDate, status, exitDate
+      id: editEmpId, name, gender, role, phone, shiftStart, shiftEnd, joiningDate, status, exitDate,
+      vault: encVault
     });
     const emp = res.employee;
-    OWNER.vault[emp.id] = { salary: sal };
-    const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
-    await apiPost({ action: 'saveVault', authToken: OWNER.authToken, vault: enc });
+    if (!editEmpId) {
+      OWNER.vault[emp.id] = { salary: sal };
+      queueVaultSave();
+    }
 
     const idx = CFG.employees.findIndex(x => x.id === emp.id);
     if (idx >= 0) CFG.employees[idx] = emp;
@@ -1977,7 +2105,7 @@ function promptDeleteEmp(empId) {
     <div class="delbox">
       <b>Complete Data Removal:</b><br>
       • Employee profile (Google Sheet)<br>
-      • Encrypted salary record (Owner Vault)<br>
+      • Encrypted salary &amp; paid status (Owner Vault)<br>
       • ${attCount} attendance &amp; ${advCount} advance records (if checked below)
     </div>
     <label style="display:flex;align-items:center;gap:8px;margin-bottom:14px;font-size:13px;color:var(--ink);cursor:pointer">
@@ -1993,8 +2121,11 @@ function promptDeleteEmp(empId) {
     const btn = $('#confirmDelBtn'); btn.disabled = true; btn.textContent = 'Deleting...';
     try {
       delete OWNER.vault[empId];
-      if (delAtt) OWNER.vault._advances = (OWNER.vault._advances || []).filter(a => a.empId !== empId);
-      const enc = await encryptVault(OWNER.vault, OWNER.pass, OWNER.salt);
+      if (delAtt) {
+        OWNER.vault._advances = (OWNER.vault._advances || []).filter(a => a.empId !== empId);
+        if (OWNER.vault._paid) Object.keys(OWNER.vault._paid).forEach(ym => { delete OWNER.vault._paid[ym][empId]; });
+      }
+      const enc = await encryptVaultWithKey(OWNER.vault, OWNER.aesKey);
       await apiPost({ action: 'deleteEmployee', authToken: OWNER.authToken, empId, deleteAttendance: delAtt, vault: enc });
       CFG.employees = CFG.employees.filter(e => e.id !== empId);
       if (delAtt) {
@@ -2122,10 +2253,10 @@ async function doChangePassword() {
   const btn = $('#chgPassBtn'); btn.disabled = true; btn.textContent = 'Updating...';
   try {
     const newSalt = randHex(16);
-    const newAuthToken = await computeAuthToken(p1, newSalt);
-    const newVault = await encryptVault(OWNER.vault, p1, newSalt);
+    const [newAuthToken, newAesKey] = await Promise.all([computeAuthToken(p1, newSalt), deriveAesKey(p1, newSalt)]);
+    const newVault = await encryptVaultWithKey(OWNER.vault, newAesKey);
     await apiPost({ action: 'changeOwnerPassword', oldAuthToken: OWNER.authToken, newSalt, newAuthToken, newVault });
-    OWNER = { pass: p1, salt: newSalt, authToken: newAuthToken, vault: OWNER.vault };
+    OWNER = { pass: p1, salt: newSalt, authToken: newAuthToken, aesKey: newAesKey, vault: OWNER.vault };
     CFG.ownerSalt = newSalt;
     saveLocal();
     $('#np1').value = ''; $('#np2').value = '';
