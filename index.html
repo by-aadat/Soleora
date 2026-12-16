@@ -285,7 +285,6 @@ tr.paidrow td{background:#f0fdf4}
 .col-cut{color:#be123c !important;font-weight:700}
 .col-days{color:#991b1b !important;font-weight:700}
 
-.salinp{width:105px;padding:5px 8px;font-size:13px;text-align:right;border-radius:7px}
 .badge{display:inline-block;padding:2.5px 9px;border-radius:99px;font-size:11.5px;font-weight:600}
 .s-Present{background:var(--Present);color:#14532d}.s-Absent{background:var(--Absent);color:#7f1d1d}
 .s-HalfDay{background:var(--HalfDay);color:#7a4b04}.s-PaidLeave{background:var(--PaidLeave);color:#1e3a8a}
@@ -2019,7 +2018,7 @@ function promptDeleteEmp(empId) {
 }
 
 /* =============================================================
-   8. OWNER ONLY: SALARY & PAYROLL (MARK PAID / UNPAID + ADVANCES)
+   8. OWNER ONLY: SALARY & PAYROLL (READ-ONLY SALARY + MARK PAID)
    ============================================================= */
 function renderPayroll() {
   const nowIso = localTodayIso();
@@ -2041,7 +2040,6 @@ function renderPayroll() {
   <div class="card">
     <div class="row">
       <div style="width:180px"><label>Payroll Month</label><input type="month" id="payYm" value="${ym}"></div>
-      <div><button class="primary" id="saveAllSalBtn">Save Salary Changes</button></div>
     </div>
   </div>
   <div id="payOut"></div>`;
@@ -2050,7 +2048,6 @@ function renderPayroll() {
   bindCaseFormat('advNote', toSentenceCase);
   $('#refBtn').onclick = () => syncServer(true);
   $('#payYm').onchange = () => { window._ym = $('#payYm').value; drawPayroll(); };
-  $('#saveAllSalBtn').onclick = saveVaultFromPayroll;
   $('#addAdvBtn').onclick = () => {
     submitAdvanceForm($('#advEmp').value, $('#advDate').value, $('#advAmt').value, $('#advNote').value, adv => {
       $('#advAmt').value = ''; $('#advNote').value = '';
@@ -2119,7 +2116,7 @@ function drawPayroll() {
     </tr></thead><tbody>
       ${rows.map(x => `<tr class="${x.paidRec ? 'paidrow' : ''}">
         <td><b>${esc(x.emp.name)}</b><br><small style="color:var(--mute)">${esc(x.emp.id)} · ${esc(shiftText(x.emp))}</small></td>
-        <td class="r"><input type="number" class="salinp" data-eid="${esc(x.emp.id)}" min="0" step="100" value="${x.salary || 0}"></td>
+        <td class="r"><b>${money(x.salary)}</b></td>
         <td class="r col-p">${x.counts['Present']}</td>
         <td class="r col-a">${x.counts['Absent']}</td>
         <td class="r col-hd">${x.counts['Half Day']}</td>
@@ -2157,15 +2154,6 @@ function drawPayroll() {
   document.querySelectorAll('#payOut [data-deladv]').forEach(b => {
     b.onclick = () => { if (confirm('Remove this advance entry?')) ownerDeleteAdvance(b.dataset.deladv, b.dataset.src); };
   });
-}
-
-function saveVaultFromPayroll() {
-  document.querySelectorAll('#payOut .salinp').forEach(inp => {
-    OWNER.vault[inp.dataset.eid] = { salary: Math.max(0, Number(inp.value) || 0) };
-  });
-  toast('Salaries Saved');
-  drawPayroll();
-  queueVaultSave();
 }
 
 /* =============================================================
