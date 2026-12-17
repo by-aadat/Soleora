@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta id="themeMeta" name="theme-color" content="#991b1b">
+<meta id="themeMeta" name="theme-color" content="#1d4a37">
 <title>Nettwear Attendance</title>
 <link rel="preconnect" href="https://script.google.com">
 <link rel="preconnect" href="https://script.googleusercontent.com">
@@ -11,24 +11,25 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json?v=4">
 <style>
+/* ---------- Staff Mode Theme (Clean White & Forest Green — My Attendance Style) ---------- */
 :root{
-  --ink:#2b1919; --mute:#7c5c5c; --line:#fecaca;
-  --bg:#fef2f2; --bg-soft:#fff5f5;
-  --g1:#991b1b; --g2:#dc2626; --accent:#ef4444; --gold:#f59e0b;
-  --side-bg:#fff5f5;
-  --side-line:#fecaca; --side-text:#4a2b2b; --side-mute:#7c5c5c;
-  --side-brand:#991b1b;
-  --side-hover:#fee2e2; --side-hover-txt:#991b1b;
-  --side-act-bg:#fee2e2; --side-act-bar:#dc2626; --side-act-txt:#991b1b;
+  --ink:#1e293b; --mute:#64748b; --line:#e2e8f0;
+  --bg:#ffffff; --bg-soft:#f8fafc;
+  --g1:#1d4a37; --g2:#166534; --accent:#16a34a; --gold:#22c55e;
+  --side-bg:#f8fafc;
+  --side-line:#e2e8f0; --side-text:#334155; --side-mute:#64748b;
+  --side-brand:#0f172a;
+  --side-hover:#eef4f1; --side-hover-txt:#1d4a37;
+  --side-act-bg:#eef4f1; --side-act-bar:#1d4a37; --side-act-txt:#1d4a37;
   --side-shadow:none;
   --Present:#c9efd8; --Absent:#f8cfcd; --HalfDay:#fbe3b4; --PaidLeave:#cfe2f8; --WeekOff:#e2d6f5; --Holiday:#c6ece8;
-  --shadow:0 2px 10px rgba(153,27,27,.06);
+  --shadow:0 2px 10px rgba(15,23,42,.05);
 }
 
-/* ---------- Owner Mode Executive Theme (Dark Sidebar + Gold) ---------- */
+/* ---------- Owner Mode Theme (Dark Navy + Gold with Light Red BG) ---------- */
 body.owner-mode{
-  --ink:#1e293b; --mute:#64748b; --line:#e5d5b5;
-  --bg:#f5f2ea; --bg-soft:#faf8f3;
+  --ink:#1e293b; --mute:#64748b; --line:#fecaca;
+  --bg:#fef2f2; --bg-soft:#fff5f5;
   --g1:#0f172a; --g2:#b45309; --accent:#d97706; --gold:#f59e0b;
   --side-bg:linear-gradient(180deg,#0f172a 0%,#080c17 100%);
   --side-line:#1e293b; --side-text:#cbd5e1; --side-mute:#64748b;
@@ -36,7 +37,7 @@ body.owner-mode{
   --side-hover:rgba(245,158,11,.12); --side-hover-txt:#ffffff;
   --side-act-bg:rgba(245,158,11,.20); --side-act-bar:#f59e0b; --side-act-txt:#fde68a;
   --side-shadow:4px 0 24px rgba(0,0,0,.22);
-  --shadow:0 4px 16px rgba(15,23,42,.08);
+  --shadow:0 4px 16px rgba(153,27,27,.07);
 }
 body.owner-mode::before{
   content:"";position:fixed;top:0;left:0;right:0;height:3.5px;z-index:50;
@@ -59,17 +60,8 @@ aside{
   transition:transform .18s ease,background .25s ease;display:flex;flex-direction:column;
   box-shadow:var(--side-shadow);
 }
-.backdrop{display:none;position:fixed;inset:0;background:rgba(43,25,25,.32);z-index:28}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.32);z-index:28}
 .brand{display:flex;align-items:center;gap:11px;padding:4px 6px 14px;border-bottom:1px solid var(--side-line);margin-bottom:10px}
-.iconbox{position:relative;display:inline-flex;flex:none}
-.appbadge{
-  position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;
-  border-radius:99px;background:#dc2626;color:#ffffff;font-size:10.5px;font-weight:700;
-  display:none;align-items:center;justify-content:center;border:2px solid #ffffff;
-  box-shadow:0 2px 6px rgba(220,38,38,.45);line-height:1;pointer-events:none;
-}
-body.owner-mode aside .appbadge{border-color:#0f172a}
-.appbadge.show{display:inline-flex}
 .navbadge{
   float:right;min-width:20px;height:20px;padding:0 6px;border-radius:99px;
   background:#dc2626;color:#ffffff;font-size:11px;font-weight:700;
@@ -119,11 +111,7 @@ body.owner-mode .side-owner-pill{display:flex}
 .topown{display:none;font-size:10px;font-weight:700;padding:3px 7px;border-radius:99px;background:#0f172a;color:#fde68a;border:1px solid #f59e0b;letter-spacing:.04em}
 body.owner-mode .topown{display:inline-flex}
 
-.hero{padding:16px 24px 4px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.herotitle{display:flex;align-items:center;gap:12px}
-.herologo{width:42px;height:42px;border-radius:11px;background:#fff;padding:2px;border:1px solid var(--line);object-fit:contain}
-.hero h1{margin:0;font-size:23px;font-weight:700;letter-spacing:-.4px;color:var(--g1)}
-.hero h1 span{color:var(--g2)}
+.hero{padding:14px 24px 0;display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:10px}
 .heroright{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ownerbadge{
   display:none;align-items:center;gap:5px;padding:6px 12px;border-radius:99px;
@@ -137,24 +125,24 @@ body.owner-mode .ownerbadge{display:inline-flex}
 .syncdot.busy{background:#f59e0b;animation:blink .65s ease-in-out infinite alternate}
 @keyframes blink{from{opacity:.35}to{opacity:1}}
 
-main{padding:12px 24px 20px;width:100%;max-width:none;flex:1}
+main{padding:10px 24px 20px;width:100%;max-width:none;flex:1}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
 .barleft{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 h2{margin:0;font-size:19px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--g1)}
 .ownerchip{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;text-transform:uppercase;letter-spacing:.04em}
-.idchip{display:inline-block;font-size:10.5px;font-weight:700;padding:1.5px 6px;border-radius:6px;background:#fee2e2;color:#991b1b;margin-left:5px;letter-spacing:.03em;vertical-align:middle}
+.idchip{display:inline-block;font-size:10.5px;font-weight:700;padding:1.5px 6px;border-radius:6px;background:#eef4f1;color:#1d4a37;margin-left:5px;letter-spacing:.03em;vertical-align:middle}
 body.owner-mode .idchip{background:#fef3c7;color:#92400e}
 
 /* ---------- Stealth Owner Trigger ---------- */
 .pagefoot{width:100%;max-width:none;padding:6px 24px 16px;display:flex;justify-content:flex-end;align-items:center}
-.stealth-key{font-size:11px;font-weight:500;letter-spacing:.04em;color:#e8bcbc;padding:4px 8px;border-radius:6px;cursor:default;user-select:none;-webkit-tap-highlight-color:transparent}
+.stealth-key{font-size:11px;font-weight:500;letter-spacing:.04em;color:#e2e8f0;padding:4px 8px;border-radius:6px;cursor:default;user-select:none;-webkit-tap-highlight-color:transparent}
 body.owner-mode .stealth-key{color:#b45309;font-weight:700}
 
 /* ---------- Mode Switcher Tabs ---------- */
-.modes{display:flex;gap:5px;background:#fee2e2;padding:4px;border-radius:10px;width:fit-content;max-width:100%}
-body.owner-mode .modes{background:#e7dfc9}
+.modes{display:flex;gap:5px;background:#eef4f1;padding:4px;border-radius:10px;width:fit-content;max-width:100%}
+body.owner-mode .modes{background:#fee2e2}
 .mbtn{border:0;background:transparent;color:var(--g1);padding:6.5px 15px;border-radius:7px;font:600 12.5px inherit;cursor:pointer;white-space:nowrap;transition:.12s}
-.mbtn.active{background:#ffffff;color:var(--g1);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+.mbtn.active{background:#ffffff;color:var(--g1);box-shadow:0 2px 6px rgba(0,0,0,.08)}
 
 /* ---------- cards & controls ---------- */
 .card{background:#ffffff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -166,12 +154,12 @@ body.owner-mode .modes{background:#e7dfc9}
 .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
 label{display:block;font-size:12px;font-weight:500;color:var(--mute);margin-bottom:4px}
 input,select{
-  width:100%;font:400 14px inherit;padding:8.5px 11px;border:1.5px solid #fca5a5;border-radius:9px;background:#fff;color:var(--ink);min-width:0;
+  width:100%;font:400 14px inherit;padding:8.5px 11px;border:1.5px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--ink);min-width:0;
 }
-body.owner-mode input,body.owner-mode select{border-color:#d6c7a9}
-input:focus,select:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px rgba(220,38,38,.12)}
+body.owner-mode input,body.owner-mode select{border-color:#f5c2c2}
+input:focus,select:focus{outline:none;border-color:var(--g2);box-shadow:0 0 0 3px rgba(29,74,55,.12)}
 body.owner-mode input:focus,body.owner-mode select:focus{box-shadow:0 0 0 3px rgba(180,83,9,.14)}
-input:disabled{background:var(--bg-soft);color:#b08989;cursor:not-allowed}
+input:disabled{background:var(--bg-soft);color:#94a3b8;cursor:not-allowed}
 
 /* ---------- dd/mm/yyyy date box ---------- */
 .datewrap{position:relative;display:flex;align-items:center}
@@ -179,14 +167,14 @@ input:disabled{background:var(--bg-soft);color:#b08989;cursor:not-allowed}
 .calbtn{
   position:absolute;right:4px;top:50%;transform:translateY(-50%);
   width:34px;height:32px;border-radius:7px;display:grid;place-items:center;
-  color:var(--g2);background:#fee2e2;overflow:hidden;cursor:pointer;
+  color:var(--g1);background:#eef4f1;overflow:hidden;cursor:pointer;
 }
 body.owner-mode .calbtn{background:#fef3c7;color:#b45309}
 .calbtn:active{opacity:.8}
 .calbtn input[type=date]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0}
 
 .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
-button.primary{background:var(--g2);color:#fff;border:0;padding:9px 18px;border-radius:9px;font:600 13.5px inherit;cursor:pointer;white-space:nowrap}
+button.primary{background:var(--g2);color:#fff;border:0;padding:9.5px 20px;border-radius:9px;font:600 13.5px inherit;cursor:pointer;white-space:nowrap}
 button.primary:hover{background:var(--g1)}
 button.primary:disabled{opacity:.55;cursor:not-allowed}
 button.danger{background:#dc2626;color:#ffffff;border:0;padding:7px 12px;border-radius:8px;font:600 12.5px inherit;cursor:pointer}
@@ -211,27 +199,38 @@ button.ghost:hover{background:var(--bg-soft)}
 .paybtn.paid:hover{background:#15803d}
 .paidsub{display:block;font-size:10px;color:#15803d;margin-top:2px;font-weight:600}
 
-/* ---------- Vertical Column-Flow Bulk List (1st -> 2nd -> 3rd Downwards) ---------- */
+/* ---------- Continuous Single-Column Vertical Bulk List + Spacious PC Buttons ---------- */
 .bulkbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0;padding:8px 12px;background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;font-size:12.5px}
 .bulksum{display:flex;gap:8px;flex-wrap:wrap;font-weight:600;align-items:center}
 .bulklist{
-  display:grid;
-  grid-template-columns:1fr;
-  gap:8px 12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
 }
 .bulkrow{
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:nowrap;
-  padding:8px 11px;border:1px solid var(--line);border-radius:10px;background:#ffffff;min-width:0;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:#ffffff;
 }
 .bulkrow.changed{border-color:var(--g2);background:var(--bg-soft)}
-.bulkinfo{min-width:0;flex:1}
-.bulkinfo b{font-size:13px;white-space:nowrap}
-.bulkinfo small{font-size:11px;color:var(--mute);display:block;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.qst{display:flex;gap:4px;flex-wrap:nowrap;flex:none}
-.qbtn{
-  border:1px solid #e5e7eb;background:#f8fafc;color:#475569;padding:5px 7px;border-radius:7px;
-  font:700 11px inherit;cursor:pointer;min-width:30px;text-align:center;
+.bulkinfo{min-width:190px;flex:0 1 320px}
+.bulkinfo b{font-size:14px}
+.bulkinfo small{font-size:11.5px;color:var(--mute);display:block;margin-top:2px}
+.qst{
+  flex:1;
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:8px;
+  max-width:740px;
 }
+.qbtn{
+  border:1.5px solid #e2e8f0;background:#f8fafc;color:#475569;
+  padding:9px 10px;border-radius:8px;
+  font:700 12.5px inherit;cursor:pointer;text-align:center;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.qbtn:hover{border-color:#cbd5e1;background:#f1f5f9}
+.qbtn .qshort{display:none}
+.qbtn .qlong{display:inline}
 .qbtn.on-Present{background:#16a34a;color:#fff;border-color:#16a34a}
 .qbtn.on-Absent{background:#dc2626;color:#fff;border-color:#dc2626}
 .qbtn.on-HalfDay{background:#d97706;color:#fff;border-color:#d97706}
@@ -241,9 +240,9 @@ button.ghost:hover{background:var(--bg-soft)}
 .hdtag{color:#b45309;font-weight:600}
 
 /* ---------- Modal ---------- */
-.modalbg{display:none;position:fixed;inset:0;background:rgba(15,15,20,.55);z-index:80;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
+.modalbg{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:80;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(2px)}
 .modalbg.open{display:flex}
-.modal{background:#ffffff;border-radius:16px;padding:20px;width:100%;max-width:410px;box-shadow:0 20px 50px rgba(0,0,0,.3);border:1px solid var(--line)}
+.modal{background:#ffffff;border-radius:16px;padding:20px;width:100%;max-width:410px;box-shadow:0 20px 50px rgba(0,0,0,.28);border:1px solid var(--line)}
 .modal h3{margin:0 0 6px;font-size:17px;color:var(--g1)}
 .modal p{margin:0 0 12px;font-size:12.5px;color:var(--mute);line-height:1.5}
 .modal .fgrp{margin-bottom:10px}
@@ -255,7 +254,8 @@ button.ghost:hover{background:var(--bg-soft)}
 .dashhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .dashhead h3{margin:0;font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px;color:var(--g1)}
 .dashhead h3::before{content:"";width:3.5px;height:14px;border-radius:4px;background:var(--g2)}
-.dpill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--bg-soft);color:var(--g1);border:1px solid var(--line)}
+.dpill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;background:#eef4f1;color:#1d4a37;border:1px solid #cce3d6}
+body.owner-mode .dpill{background:var(--bg-soft);color:var(--g1);border-color:var(--line)}
 .dpill.pend{background:#fff7ed;color:#c2410c;border-color:#fed7aa}
 
 .ringrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
@@ -293,7 +293,8 @@ button.ghost:hover{background:var(--bg-soft)}
 .stat span{display:block;font-size:10.5px;line-height:1.2;color:var(--mute);font-weight:500}
 .stat b{display:block;font-size:15px;margin-top:2px;font-weight:600;line-height:1.25}
 .stat.big{grid-column:span 2;background:var(--g1);color:#fff;border:0;border-left:3px solid var(--gold);display:flex;justify-content:space-between;align-items:center;padding:9px 14px}
-.stat.big span{color:#fde68a;font-size:11.5px}
+.stat.big span{color:#bbf7d0;font-size:11.5px}
+body.owner-mode .stat.big span{color:#fde68a}
 .stat.big b{font-size:18px;margin-top:0}
 
 /* ---------- Full-Width Single-Screen Calendar Layout ---------- */
@@ -322,7 +323,7 @@ button.ghost:hover{background:var(--bg-soft)}
 .c-WeekOff{background:#efe7fd;border-top-color:#a78bfa;color:#7c3aed}.c-WeekOff .calst i{background:#8b5cf6}
 .c-Holiday{background:#dff5f3;border-top-color:#2dd4bf;color:#0f766e}.c-Holiday .calst i{background:#14b8a6}
 .c-Skip{background:#f1f5f9;border-top-color:#64748b;color:#475569}.c-Skip .calst i{background:#64748b}
-.c-NotMarked{background:var(--bg-soft);border-color:var(--line);border-top-color:#fca5a5;color:var(--mute)}.c-NotMarked .calst i{background:#fca5a5}
+.c-NotMarked{background:var(--bg-soft);border-color:var(--line);border-top-color:#cbd5e1;color:var(--mute)}.c-NotMarked .calst i{background:#cbd5e1}
 .c-Upcoming,.c-NotJoined,.c-Left{background:#fafafa;border-color:#f1f5f9;border-top-color:#e2e8f0;color:#9ca3af}.c-Upcoming .calst i,.c-NotJoined .calst i,.c-Left .calst i{background:#cbd5e1}
 
 .qrow{display:flex;align-items:center;gap:12px;padding:4px 0}
@@ -375,12 +376,12 @@ tr.paidrow td{background:#f0fdf4}
 .s-WeekOff{background:var(--WeekOff);color:#4c1d95}.s-Holiday{background:var(--Holiday);color:#115e59}
 .s-Skip{background:#eceff1;color:#334155}
 .s-Active{background:#dcfce7;color:#166534}.s-Left{background:#fee2e2;color:#991b1b}
-.s-Male{background:#dbeafe;color:#1e40af}.s-Female{background:#fce7f3;color:#9d174d}.s-Other{background:#f3e8ff;color:#6b21a8}
+.s-Male{background:#dbeafe;color:#1e40af}.s-Female{background:#fce7f3;color:#9d174d}
 .s-NotMarked{border:1px dashed #fca5a5;color:#991b1b;background:transparent}
 .s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
 .loading{padding:28px;text-align:center;color:var(--mute);font-size:13.5px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#7f1d1d;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(127,29,29,.35)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d4a37;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(15,23,42,.28)}
 body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a}
 
 @media(max-width:1120px){
@@ -388,6 +389,8 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
   .calwrap{grid-template-columns:1fr}
   .calside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .setbottom{grid-template-columns:1fr}
+  .qst{gap:5px}
+  .qbtn{padding:8px 6px;font-size:11.5px}
 }
 
 @media(max-width:860px){
@@ -401,8 +404,12 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
   .card,.dashcard{padding:12px 10px}
   .topmarkrow .datecol{width:100%}
   .emplist{grid-template-columns:1fr}
-  .bulkrow{flex-wrap:wrap;gap:6px}
-  .qst{flex-wrap:wrap}
+  .bulkrow{flex-wrap:wrap;gap:8px;padding:9px 10px}
+  .bulkinfo{flex:1 1 100%;min-width:0}
+  .qst{width:100%;max-width:none;gap:5px}
+  .qbtn{padding:7px 4px;font-size:11px}
+  .qbtn .qlong{display:none}
+  .qbtn .qshort{display:inline}
   .stats{grid-template-columns:repeat(3,1fr);gap:6px}
   .stat.big{grid-column:span 3}
   .calhead{gap:3px;margin-bottom:5px}
@@ -414,14 +421,13 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
   .calst{font-size:8px;gap:2px;margin-top:4px}
   .calst i{width:2px;height:8px}
   .calside{grid-template-columns:1fr}
-  .qbtn{padding:5px 7px;min-width:29px;font-size:10.5px}
 }
 </style>
 </head>
 <body>
 <aside id="side">
   <div class="brand">
-    <span class="iconbox"><img class="logo" src="icon.png" alt="Nettwear Attendance"><span class="appbadge" id="bdgSide"></span></span>
+    <img class="logo" src="icon.png" alt="Nettwear Attendance">
     <div><b>Nettwear Attendance</b><small>OM Nettwear LLP</small></div>
   </div>
   <div class="side-owner-pill">★ Owner Mode Active</div>
@@ -448,16 +454,12 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
 <div class="wrap">
   <div class="top">
     <button onclick="toggleSide()" aria-label="Open menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
-    <span class="iconbox"><img src="icon.png" alt="" style="width:28px;height:28px;border-radius:6px;background:#fff;object-fit:contain"><span class="appbadge" id="bdgTop"></span></span>
+    <img src="icon.png" alt="" style="width:28px;height:28px;border-radius:6px;background:#fff;object-fit:contain">
     <span>Nettwear Attendance</span>
     <span class="topown">★ OWNER</span>
     <span class="topdate"><i class="syncdot" id="syncDot1"></i><span id="topDatePill"></span></span>
   </div>
   <header class="hero">
-    <div class="herotitle">
-      <span class="iconbox"><img class="herologo" src="icon.png" alt=""><span class="appbadge" id="bdgHero"></span></span>
-      <h1>Nettwear <span>Attendance</span></h1>
-    </div>
     <div class="heroright">
       <span class="ownerbadge">★ OWNER MODE</span>
       <div class="datepill"><i class="syncdot" id="syncDot2"></i><span id="todayPill"></span></div>
@@ -500,45 +502,16 @@ const round2 = n => Math.round(n * 100) / 100;
 const pad2 = n => (n < 10 ? '0' : '') + n;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const LATE_MODES = ['No Penalty', 'All Late Days', 'Only Extra Late Days'];
-const GENDERS = ['Male', 'Female', 'Other'];
+const GENDERS = ['Male', 'Female'];
 const PUZZLE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 const QUICK_STS = [
-  { s: 'Present', lbl: 'P' },
-  { s: 'Absent', lbl: 'A' },
-  { s: 'Half Day', lbl: 'HD' },
-  { s: 'Paid Leave', lbl: 'PL' },
-  { s: 'Week Off', lbl: 'WO' },
-  { s: 'Holiday', lbl: 'H' }
+  { s: 'Present', lbl: 'P', full: 'Present' },
+  { s: 'Absent', lbl: 'A', full: 'Absent' },
+  { s: 'Half Day', lbl: 'HD', full: 'Half Day' },
+  { s: 'Paid Leave', lbl: 'L', full: 'Leave' },
+  { s: 'Week Off', lbl: 'WO', full: 'Week Off' },
+  { s: 'Holiday', lbl: 'H', full: 'Holiday' }
 ];
-
-/* ---------- Vertical Column-Flow Layout Helper (1st -> 2nd -> 3rd Downwards) ---------- */
-function applyVerticalGrid(el, count) {
-  if (!el) return;
-  if (window.innerWidth <= 860 || count <= 1) {
-    el.style.gridAutoFlow = 'row';
-    el.style.gridTemplateColumns = '1fr';
-    el.style.gridTemplateRows = '';
-    return;
-  }
-  const w = el.clientWidth || (window.innerWidth - 300);
-  const maxCols = Math.max(1, Math.floor((w + 12) / 360));
-  // Fill 8 rows top-to-bottom per column before starting the next column
-  const targetCols = Math.min(maxCols, Math.max(1, Math.ceil(count / 8)));
-  const rows = Math.ceil(count / targetCols);
-  el.style.gridAutoFlow = 'column';
-  el.style.gridTemplateColumns = targetCols === 1 ? 'minmax(0, 560px)' : `repeat(${targetCols}, minmax(0, 1fr))`;
-  el.style.gridTemplateRows = `repeat(${rows}, auto)`;
-}
-
-function refreshActiveVerticalGrid() {
-  const bm = $('#bmList');
-  if (bm) applyVerticalGrid(bm, bm.querySelectorAll('.bulkrow').length);
-  const bd = $('#bdList');
-  if (bd) {
-    const visible = [...bd.querySelectorAll('.bulkrow')].filter(r => r.style.display !== 'none').length;
-    applyVerticalGrid(bd, visible);
-  }
-}
 
 /* ---------- Text Formatting, Alphabetical Sort & Duplicate-Only ID Helpers ---------- */
 function toProperCase(str) {
@@ -635,15 +608,14 @@ function calcTenure(joinDs, status, exitDs, todayIso) {
 }
 
 function empStatsSummary(list) {
-  let active = 0, left = 0, male = 0, female = 0, other = 0;
+  let active = 0, left = 0, male = 0, female = 0;
   (list || []).forEach(e => {
     if (e.status === 'Left') left++; else active++;
     const g = String(e.gender || '').toLowerCase();
     if (g === 'male') male++;
     else if (g === 'female') female++;
-    else if (g === 'other') other++;
   });
-  return { total: (list || []).length, active, left, male, female, other };
+  return { total: (list || []).length, active, left, male, female };
 }
 
 /* ---------- Zero-Knowledge Crypto ---------- */
@@ -812,7 +784,7 @@ function bindDateField(txtId, pickId, onChangeIso, maxIso) {
   txt.onblur = () => { const iso = dmyToIso(txt.value); if (iso) applyIso(iso); else if (pick.value) txt.value = dmy(pick.value); };
 }
 
-/* ---------- Red App Icon Badge ---------- */
+/* ---------- Single Pending Badge (Only on Mark Attendance) ---------- */
 function getTodayPendingCount() {
   if (!CFG || !CFG.employees) return 0;
   const ds = CFG.today || localTodayIso();
@@ -848,12 +820,11 @@ function drawFaviconBadge(count) {
 function updateAppBadge() {
   const count = getTodayPendingCount();
   const txt = count > 99 ? '99+' : String(count);
-  ['bdgSide', 'bdgTop', 'bdgHero', 'bdgNav'].forEach(id => {
-    const el = $('#' + id);
-    if (!el) return;
+  const el = $('#bdgNav');
+  if (el) {
     el.textContent = txt;
     el.classList.toggle('show', count > 0);
-  });
+  }
   document.title = count > 0 ? `(${count}) Nettwear Attendance` : 'Nettwear Attendance';
   drawFaviconBadge(count);
   try {
@@ -867,7 +838,7 @@ function refreshOwnerUI() {
   const unlocked = !!OWNER;
   document.body.classList.toggle('owner-mode', unlocked);
   const meta = $('#themeMeta');
-  if (meta) meta.setAttribute('content', unlocked ? '#0f172a' : '#991b1b');
+  if (meta) meta.setAttribute('content', unlocked ? '#0f172a' : '#1d4a37');
   $('#ownerNavBox').style.display = unlocked ? 'block' : 'none';
   $('#sideFoot').style.display = unlocked ? 'block' : 'none';
   $('#stealthOwner').classList.toggle('active', unlocked);
@@ -1050,7 +1021,6 @@ function boot() {
     if (document.visibilityState === 'visible') checkDayRollover();
   });
   window.addEventListener('focus', checkDayRollover);
-  window.addEventListener('resize', refreshActiveVerticalGrid);
 
   const cached = loadLocal();
   if (cached && cached.rules && cached.employees) {
@@ -1294,7 +1264,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
 function activeEmps() { return CFG.employees.filter(e => e.status === 'Active'); }
 
 /* =============================================================
-   1. MARK ATTENDANCE (FULL-WIDTH ALL STAFF + FULL MONTH VERTICAL)
+   1. MARK ATTENDANCE (CONTINUOUS VERTICAL ALL STAFF + FULL MONTH)
    ============================================================= */
 function renderMark() {
   const nowIso = localTodayIso();
@@ -1346,16 +1316,13 @@ function renderBulkDaily() {
   <div class="card">
     <div class="topmarkrow">
       <div class="datecol"><label>Date (dd/mm/yyyy)</label>${dateFieldHtml('bdDate', 'bdDatePick', ds, nowIso)}</div>
-      ${unmarked.length ? `
-        <div class="flexcol"><label>Search Employee (toggle Absent / Half Day / Leave)</label><input type="text" id="bdSearch" placeholder="Type name or role..."></div>
-        <div><button class="primary" id="bdSaveBtnTop">Save Attendance (${unmarked.length})</button></div>
-      ` : `
+      ${!unmarked.length ? `
         <div class="flexcol">
           <div class="locked s-Present">
             ${emps.length ? `All ${emps.length} active employees are already marked for ${dmy(ds)}.` : 'No active employees found yet.'}
           </div>
         </div>
-      `}
+      ` : ''}
     </div>
 
     ${unmarked.length ? `
@@ -1370,11 +1337,10 @@ function renderBulkDaily() {
     <div class="bulklist" id="bdList">
       ${unmarked.map(e => {
         const st = bulkDailyMap[e.id];
-        const searchKey = (e.name + ' ' + (e.role || '') + ' ' + (isDupName(e) ? e.id : '')).toLowerCase();
-        return `<div class="bulkrow" data-eid="${esc(e.id)}" data-q="${esc(searchKey)}">
+        return `<div class="bulkrow" data-eid="${esc(e.id)}">
           <div class="bulkinfo">${empNameHtml(e)}<small class="rsub">${rowSubHtml(e, st)}</small></div>
           <div class="qst">
-            ${QUICK_STS.map(q => `<button type="button" class="qbtn${st === q.s ? ' on-' + q.s.replace(/\s/g,'') : ''}" data-st="${q.s}">${q.lbl}</button>`).join('')}
+            ${QUICK_STS.map(q => `<button type="button" class="qbtn${st === q.s ? ' on-' + q.s.replace(/\s/g,'') : ''}" data-st="${q.s}"><span class="qlong">${q.full}</span><span class="qshort">${q.lbl}</span></button>`).join('')}
           </div>
         </div>`;
       }).join('')}
@@ -1401,7 +1367,6 @@ function renderBulkDaily() {
   refreshBdSummary();
 
   if ($('#bdList')) {
-    applyVerticalGrid($('#bdList'), unmarked.length);
     $('#bdList').onclick = e => {
       const btn = e.target.closest('.qbtn');
       if (!btn) return;
@@ -1413,18 +1378,6 @@ function renderBulkDaily() {
       if (sub && empById[eid]) sub.innerHTML = rowSubHtml(empById[eid], st);
       row.querySelectorAll('.qbtn').forEach(b => { b.className = 'qbtn' + (b.dataset.st === st ? ' on-' + st.replace(/\s/g,'') : ''); });
       refreshBdSummary();
-    };
-  }
-  if ($('#bdSearch')) {
-    $('#bdSearch').oninput = () => {
-      const q = $('#bdSearch').value.trim().toLowerCase();
-      let visible = 0;
-      document.querySelectorAll('#bdList .bulkrow').forEach(row => {
-        const show = !q || row.dataset.q.includes(q);
-        row.style.display = show ? '' : 'none';
-        if (show) visible++;
-      });
-      applyVerticalGrid($('#bdList'), visible);
     };
   }
   if ($('#bdAllDef')) {
@@ -1441,7 +1394,6 @@ function renderBulkDaily() {
     };
   }
   if ($('#bdSaveBtn')) $('#bdSaveBtn').onclick = () => saveBulkDaily(ds, def.holName);
-  if ($('#bdSaveBtnTop')) $('#bdSaveBtnTop').onclick = () => saveBulkDaily(ds, def.holName);
 
   renderDashboard();
 }
@@ -1551,7 +1503,6 @@ function renderBulkMonth() {
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span style="color:var(--mute);font-size:11.5px" id="bmHalfHint">Half Day: ${esc(halfShiftText(emp))}</span>
         <button class="ghost" id="bmSmartBtn" style="padding:5px 10px;font-size:11.5px">Auto Defaults</button>
-        <button class="primary" id="bmSaveBtnTop" style="padding:6px 14px;font-size:12.5px">Save Month (${unmarkedDays.length})</button>
       </div>
     </div>
 
@@ -1564,7 +1515,7 @@ function renderBulkMonth() {
             <small class="rsub">${monthRowSub(d, st)}</small>
           </div>
           <div class="qst">
-            ${QUICK_STS.map(q => `<button type="button" class="qbtn${st === q.s ? ' on-' + q.s.replace(/\s/g,'') : ''}" data-st="${q.s}">${q.lbl}</button>`).join('')}
+            ${QUICK_STS.map(q => `<button type="button" class="qbtn${st === q.s ? ' on-' + q.s.replace(/\s/g,'') : ''}" data-st="${q.s}"><span class="qlong">${q.full}</span><span class="qshort">${q.lbl}</span></button>`).join('')}
           </div>
         </div>`;
       }).join('')}
@@ -1601,7 +1552,6 @@ function renderBulkMonth() {
   refreshBmSummary();
 
   if ($('#bmList')) {
-    applyVerticalGrid($('#bmList'), unmarkedDays.length);
     $('#bmList').onclick = e => {
       const btn = e.target.closest('.qbtn');
       if (!btn) return;
@@ -1629,7 +1579,6 @@ function renderBulkMonth() {
     };
   }
   if ($('#bmSaveBtn')) $('#bmSaveBtn').onclick = () => saveBulkMonth(emp, unmarkedDays);
-  if ($('#bmSaveBtnTop')) $('#bmSaveBtnTop').onclick = () => saveBulkMonth(emp, unmarkedDays);
 }
 
 function saveBulkMonth(emp, unmarkedDays) {
@@ -1710,7 +1659,7 @@ function renderDashboard() {
     { label: 'Half', val: hd, col: '#f59e0b' },
     { label: 'Off/Leave', val: lv, col: '#7c3aed' },
     { label: 'Absent', val: ab, col: '#dc2626' },
-    { label: 'Pending', val: pend, col: '#fca5a5' }
+    { label: 'Pending', val: pend, col: '#cbd5e1' }
   ];
 
   $('#attDash').innerHTML = `
@@ -1724,7 +1673,7 @@ function renderDashboard() {
         <div class="ringwrap">
           <svg viewBox="0 0 88 88">
             <defs><linearGradient id="dashGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${OWNER ? '#b45309' : '#dc2626'}"/><stop offset="100%" stop-color="#f59e0b"/>
+              <stop offset="0%" stop-color="${OWNER ? '#b45309' : '#16a34a'}"/><stop offset="100%" stop-color="${OWNER ? '#f59e0b' : '#22c55e'}"/>
             </linearGradient></defs>
             <circle class="rtrack" cx="44" cy="44" r="36"></circle>
             <circle class="rfill" id="dashRing" cx="44" cy="44" r="36"></circle>
@@ -1859,7 +1808,7 @@ function drawStaffAdvances() {
 }
 
 /* =============================================================
-   3. ADD NEW EMP (ADD-ONLY FORM — FULL-WIDTH)
+   3. ADD NEW EMP (ADD-ONLY FORM — GENDER CHOOSE, MALE/FEMALE ONLY)
    ============================================================= */
 function renderAddEmp() {
   const nowIso = localTodayIso();
@@ -1873,7 +1822,13 @@ function renderAddEmp() {
     <h3>New Employee Details</h3>
     <div class="grid3">
       <div><label>Full Name *</label><input type="text" id="aName" placeholder="e.g. Rahul Sharma"></div>
-      <div><label>Gender *</label><select id="aGen">${GENDERS.map(g => `<option value="${g}">${g}</option>`).join('')}</select></div>
+      <div>
+        <label>Gender *</label>
+        <select id="aGen">
+          <option value="" selected disabled>Select Gender</option>
+          ${GENDERS.map(g => `<option value="${g}">${g}</option>`).join('')}
+        </select>
+      </div>
       <div><label>Role / Dept</label><input type="text" id="aRole" placeholder="e.g. Sales, Accounts"></div>
       <div><label>Shift Start *</label><input type="time" id="aStart" value="${defStart}"></div>
       <div><label>Shift End *</label><input type="time" id="aEnd" value="${defEnd}"></div>
@@ -1904,6 +1859,7 @@ function doAddNewEmp() {
   const sal = (OWNER && $('#aSal')) ? Math.max(0, Number($('#aSal').value) || 0) : null;
 
   if (!name) return toast('Employee Name is required.');
+  if (!gender) return toast('Please select Gender.');
   if ($('#aJoin').value.trim() && !joiningDate) return toast('Invalid Joining Date (dd/mm/yyyy).');
 
   const newId = genClientPuzzleId();
@@ -2138,7 +2094,7 @@ function drawAttReports() {
 }
 
 /* =============================================================
-   6. EMPLOYEE DIRECTORY (FULL-WIDTH)
+   6. EMPLOYEE DIRECTORY (CLEAN TENURE, NO JOIN DATE SUBTITLE)
    ============================================================= */
 function renderDirectory() {
   const todayIso = localTodayIso();
@@ -2151,16 +2107,15 @@ function renderDirectory() {
     <div class="stat"><span>Left</span><b style="color:#b91c1c">${st.left}</b></div>
     <div class="stat"><span>Male</span><b style="color:#1e40af">${st.male}</b></div>
     <div class="stat"><span>Female</span><b style="color:#9d174d">${st.female}</b></div>
-    ${st.other ? `<div class="stat"><span>Other</span><b style="color:#6b21a8">${st.other}</b></div>` : ''}
   </div>
   <div class="card scroll">
-    ${CFG.employees.length ? `<table><thead><tr><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Phone</th><th>Status</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>Name</th><th>Gender</th><th>Role</th><th>Shift Timing</th><th>Tenure</th><th>Phone</th><th>Status</th></tr></thead><tbody>
       ${CFG.employees.map(e => `<tr>
         <td>${empNameHtml(e)}</td>
         <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
         <td>${esc(e.role) || '-'}</td>
         <td style="white-space:nowrap">${esc(shiftText(e))}</td>
-        <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, todayIso)}</b>${e.joiningDate ? `<br><small style="color:var(--mute)">Joined ${dmy(e.joiningDate)}</small>` : ''}</td>
+        <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, todayIso)}</b></td>
         <td>${esc(e.phone) || '-'}</td>
         <td><span class="badge s-${e.status}">${e.status}</span></td>
       </tr>`).join('')}
@@ -2170,7 +2125,7 @@ function renderDirectory() {
 }
 
 /* =============================================================
-   7. OWNER ONLY: SALARY & PAYROLL (LEAVE, WO, H, ET — NO LATE/CUT)
+   7. OWNER ONLY: SALARY & PAYROLL (L, WO, H, ET — NO LATE/CUT)
    ============================================================= */
 function renderPayroll() {
   const nowIso = localTodayIso();
@@ -2276,7 +2231,7 @@ function drawPayroll() {
 }
 
 /* =============================================================
-   8. OWNER ONLY: EDIT / DELETE STAFF (FULL-WIDTH)
+   8. OWNER ONLY: EDIT / DELETE STAFF (CLEAN SHIFT & TENURE)
    ============================================================= */
 let editEmpId = '';
 function renderOwnerManageEmps() {
@@ -2293,7 +2248,13 @@ function renderOwnerManageEmps() {
     <h3>Editing: ${esc(empLabel(cur))}</h3>
     <div class="grid4">
       <div><label>Full Name *</label><input type="text" id="eName" value="${esc(cur.name)}"></div>
-      <div><label>Gender *</label><select id="eGen">${GENDERS.map(g => `<option value="${g}"${cur.gender === g ? ' selected' : ''}>${g}</option>`).join('')}</select></div>
+      <div>
+        <label>Gender *</label>
+        <select id="eGen">
+          <option value=""${!GENDERS.includes(cur.gender) ? ' selected' : ''} disabled>Select Gender</option>
+          ${GENDERS.map(g => `<option value="${g}"${cur.gender === g ? ' selected' : ''}>${g}</option>`).join('')}
+        </select>
+      </div>
       <div><label>Role / Dept</label><input type="text" id="eRole" value="${esc(cur.role)}"></div>
       <div><label>Phone (Owner Only)</label><input type="text" id="ePhone" value="${esc(cur.phone)}" placeholder="Optional"></div>
       <div><label>Shift Start *</label><input type="time" id="eStart" value="${defStart}"></div>
@@ -2311,7 +2272,7 @@ function renderOwnerManageEmps() {
 
   <div class="card scroll">
     <h3>All Employees (${CFG.employees.length})</h3>
-    ${CFG.employees.length ? `<table><thead><tr><th>Name</th><th>Gender</th><th>Role</th><th>Phone</th><th>Shift Timing</th><th>Joined &amp; Tenure</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
+    ${CFG.employees.length ? `<table><thead><tr><th>Name</th><th>Gender</th><th>Role</th><th>Phone</th><th>Shift Timing</th><th>Tenure</th><th>Status</th><th class="r">Salary</th><th class="r">Actions</th></tr></thead><tbody>
       ${CFG.employees.map(e => {
         const sal = Number((OWNER.vault[e.id] && OWNER.vault[e.id].salary) || 0);
         return `<tr>
@@ -2319,8 +2280,8 @@ function renderOwnerManageEmps() {
           <td>${e.gender ? `<span class="badge s-${esc(e.gender)}">${esc(e.gender)}</span>` : '-'}</td>
           <td>${esc(e.role) || '-'}</td>
           <td style="white-space:nowrap">${esc(e.phone) || '-'}</td>
-          <td style="white-space:nowrap">${esc(shiftText(e))}<br><small style="color:#b45309">Half: ${esc(halfShiftText(e))}</small></td>
-          <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, nowIso)}</b>${e.joiningDate ? `<br><small style="color:var(--mute)">${dmy(e.joiningDate)}</small>` : ''}</td>
+          <td style="white-space:nowrap">${esc(shiftText(e))}</td>
+          <td style="white-space:nowrap"><b>${calcTenure(e.joiningDate, e.status, e.exitDate, nowIso)}</b></td>
           <td><span class="badge s-${e.status}">${e.status}</span></td>
           <td class="r"><b>${money(sal)}</b></td>
           <td class="r" style="white-space:nowrap">
@@ -2359,6 +2320,7 @@ function doOwnerUpdateEmp() {
   const sal = Math.max(0, Number($('#eSal').value) || 0);
 
   if (!name) return toast('Employee Name is required.');
+  if (!gender) return toast('Please select Gender.');
   if ($('#eJoin').value.trim() && !joiningDate) return toast('Invalid Joining Date (dd/mm/yyyy).');
 
   const targetId = editEmpId;
