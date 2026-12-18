@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json?v=4">
 <style>
-/* ---------- Staff Mode Theme (Clean White & Forest Green — My Attendance Style) ---------- */
+/* ---------- Staff Mode Theme (Clean White & Forest Green) ---------- */
 :root{
   --ink:#1e293b; --mute:#64748b; --line:#e2e8f0;
   --bg:#ffffff; --bg-soft:#f8fafc;
@@ -52,6 +52,39 @@ body{
   color:var(--ink);min-height:100vh;background:var(--bg);
   transition:background .25s ease,color .2s ease;
 }
+
+/* ---------- Full-Screen App-Style Offline Overlay ---------- */
+.offscreen{
+  display:none;position:fixed;inset:0;z-index:120;
+  background:rgba(248,250,252,.97);backdrop-filter:blur(6px);
+  align-items:center;justify-content:center;padding:20px;
+}
+body.owner-mode .offscreen{background:rgba(254,242,242,.97)}
+.offscreen.open{display:flex}
+.offcard{
+  width:100%;max-width:380px;background:#ffffff;border:1px solid #fecaca;
+  border-radius:18px;padding:28px 22px;text-align:center;
+  box-shadow:0 20px 50px rgba(15,23,42,.14);
+}
+.officon{
+  width:64px;height:64px;border-radius:18px;margin:0 auto 14px;
+  background:#fef2f2;color:#dc2626;border:1px solid #fecaca;
+  display:grid;place-items:center;
+}
+.offcard h3{margin:0 0 8px;font-size:19px;color:#0f172a}
+.offcard p{margin:0 0 18px;font-size:13.5px;color:#64748b;line-height:1.55}
+.offstatus{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;
+  background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:11.5px;font-weight:700;
+  margin-bottom:14px;
+}
+.offstatus i{width:7px;height:7px;border-radius:50%;background:#dc2626;display:inline-block}
+.offbtn{
+  width:100%;background:#dc2626;color:#ffffff;border:0;padding:11px 18px;
+  border-radius:10px;font:600 14px inherit;cursor:pointer;
+}
+.offbtn:hover{background:#b91c1c}
+.offbtn:disabled{opacity:.6;cursor:not-allowed}
 
 /* ---------- Sidebar ---------- */
 aside{
@@ -121,8 +154,10 @@ body.owner-mode .topown{display:inline-flex}
 }
 body.owner-mode .ownerbadge{display:inline-flex}
 .datepill{background:#ffffff;border:1px solid var(--line);padding:6px 14px;border-radius:99px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.datepill.off,.topdate.off{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
 .syncdot{width:7px;height:7px;border-radius:50%;background:#16a34a;display:inline-block}
 .syncdot.busy{background:#f59e0b;animation:blink .65s ease-in-out infinite alternate}
+.syncdot.off{background:#dc2626;animation:none}
 @keyframes blink{from{opacity:.35}to{opacity:1}}
 
 main{padding:10px 24px 20px;width:100%;max-width:none;flex:1}
@@ -381,7 +416,7 @@ tr.paidrow td{background:#f0fdf4}
 .s-Upcoming,.s-NotJoined{color:#9ca3af;font-weight:400}
 .warn{background:#fff6dd;border:1px solid #f0d68a;color:#7a5a05;border-radius:9px;padding:8px 12px;margin-bottom:10px;font-size:12.5px}
 .loading{padding:28px;text-align:center;color:var(--mute);font-size:13.5px}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d4a37;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:90;max-width:90vw;box-shadow:0 8px 24px rgba(15,23,42,.28)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d4a37;color:#fff;padding:10px 18px;border-radius:9px;font-size:13.5px;display:none;z-index:130;max-width:90vw;box-shadow:0 8px 24px rgba(15,23,42,.28)}
 body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a}
 
 @media(max-width:1120px){
@@ -457,18 +492,39 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
     <img src="icon.png" alt="" style="width:28px;height:28px;border-radius:6px;background:#fff;object-fit:contain">
     <span>Nettwear Attendance</span>
     <span class="topown">★ OWNER</span>
-    <span class="topdate"><i class="syncdot" id="syncDot1"></i><span id="topDatePill"></span></span>
+    <span class="topdate" id="topDateWrap"><i class="syncdot" id="syncDot1"></i><span id="topDatePill"></span></span>
   </div>
   <header class="hero">
     <div class="heroright">
       <span class="ownerbadge">★ OWNER MODE</span>
-      <div class="datepill"><i class="syncdot" id="syncDot2"></i><span id="todayPill"></span></div>
+      <div class="datepill" id="todayPillWrap"><i class="syncdot" id="syncDot2"></i><span id="todayPill"></span></div>
     </div>
   </header>
   <main id="main"><div class="loading">Loading...</div></main>
   <footer class="pagefoot">
     <span class="stealth-key" id="stealthOwner">v1.0</span>
   </footer>
+</div>
+
+<!-- Offline Overlay -->
+<div class="offscreen" id="offlineOverlay" role="alert" aria-live="assertive">
+  <div class="offcard">
+    <div class="officon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="1" y1="1" x2="23" y2="23"/>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+        <path d="M10.71 5.05A16 16 0 0 1 22.58 9"/>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+        <line x1="12" y1="20" x2="12.01" y2="20"/>
+      </svg>
+    </div>
+    <span class="offstatus"><i></i> OFFLINE</span>
+    <h3>No Internet Connection</h3>
+    <p>Internet connected nahi hai. Nettwear Attendance chalane ke liye apna Wi-Fi ya Mobile Data on karein aur dobara try karein.</p>
+    <button class="offbtn" id="retryNetBtn">Retry Connection</button>
+  </div>
 </div>
 
 <!-- Owner Modal -->
@@ -479,7 +535,8 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
 
 <script>
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxnaoF3IcJfJ182vJykJCXyC1-2ral8y58UwtYi0GeeL47jdUnC2VyhrTq_KPYCYIkdZg/exec';
-const STORE_KEY = 'nettwear_att_cache_v9';
+const STORE_KEY = 'nettwear_att_cache_v10';
+const LAST_DAY_KEY = 'nettwear_last_active_day';
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -493,6 +550,8 @@ let lastCfgSig = '';
 let nameCountMap = {};
 let bulkDailyMap = {};
 let bulkMonthMap = {};
+let isOffline = !navigator.onLine;
+let activeDay = '';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -512,6 +571,55 @@ const QUICK_STS = [
   { s: 'Week Off', lbl: 'WO', full: 'Week Off' },
   { s: 'Holiday', lbl: 'H', full: 'Holiday' }
 ];
+
+/* ---------- Live Local Current Date & Rollover Helpers ---------- */
+function localTodayIso() {
+  const now = new Date();
+  return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
+}
+
+function updateDatePills() {
+  const todayIso = localTodayIso();
+  const d = new Date(todayIso + 'T12:00:00');
+  const dTxt = isOffline ? 'Offline' : d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  $('#todayPill').textContent = dTxt;
+  $('#topDatePill').textContent = dTxt;
+  ['todayPillWrap', 'topDateWrap'].forEach(id => { const el = $('#' + id); if (el) el.classList.toggle('off', isOffline); });
+}
+
+/* ---------- Real Offline / Online State Control ---------- */
+function isNetworkError(err) {
+  if (!navigator.onLine) return true;
+  if (!err) return false;
+  if (err.name === 'AbortError' || err instanceof TypeError) return true;
+  return /offline|failed to fetch|networkerror|load failed|network request failed|timed out/i.test(String(err.message || err));
+}
+
+function setSyncing(busy) {
+  const showBusy = !isOffline && (!!busy || pendingWrites > 0);
+  ['syncDot1', 'syncDot2'].forEach(id => {
+    const el = $('#' + id);
+    if (!el) return;
+    el.classList.toggle('off', isOffline);
+    el.classList.toggle('busy', showBusy);
+  });
+}
+
+function setOfflineUI(offline) {
+  isOffline = !!offline;
+  const ov = $('#offlineOverlay');
+  if (ov) ov.classList.toggle('open', isOffline);
+  setSyncing(false);
+  updateDatePills();
+}
+
+function ensureOnline() {
+  if (!navigator.onLine || isOffline) {
+    setOfflineUI(true);
+    return false;
+  }
+  return true;
+}
 
 /* ---------- Text Formatting, Alphabetical Sort & Duplicate-Only ID Helpers ---------- */
 function toProperCase(str) {
@@ -577,20 +685,6 @@ function empNameHtml(emp) {
   return `<b>${esc(emp.name)}</b>` + (isDupName(emp) ? `<span class="idchip">${esc(emp.id)}</span>` : '');
 }
 
-/* ---------- Live Local Current Date & Tenure ---------- */
-function localTodayIso() {
-  const now = new Date();
-  return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
-}
-
-function updateDatePills() {
-  const todayIso = (CFG && CFG.today) ? CFG.today : localTodayIso();
-  const d = new Date(todayIso + 'T12:00:00');
-  const dTxt = d.toLocaleDateString('en-IN', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
-  $('#todayPill').textContent = dTxt;
-  $('#topDatePill').textContent = dTxt;
-}
-
 function calcTenure(joinDs, status, exitDs, todayIso) {
   if (!joinDs) return '-';
   const endDs = (status === 'Left' && exitDs) ? exitDs : (todayIso || localTodayIso());
@@ -648,16 +742,18 @@ async function decryptVaultWithKey(encStr, aesKey) {
   return obj;
 }
 
-/* ---------- Network, Background Queue & Cache ---------- */
-function setSyncing(busy) {
-  ['syncDot1', 'syncDot2'].forEach(id => { const el = $('#' + id); if (el) el.classList.toggle('busy', !!busy || pendingWrites > 0); });
-}
+/* ---------- Network, Timeout, Background Queue & Cache ---------- */
 function enqueueWrite(taskFn, onError) {
   pendingWrites++;
   setSyncing(true);
   saveQueue = saveQueue.then(taskFn)
     .catch(err => {
-      toast('Sync failed: ' + (err.message || err), 4500);
+      if (isNetworkError(err)) {
+        setOfflineUI(true);
+        toast('Offline: Data save nahi hua', 4000);
+      } else {
+        toast('Sync failed: ' + (err.message || err), 4500);
+      }
       if (onError) onError(err);
     })
     .finally(() => {
@@ -678,19 +774,33 @@ function saveLocal() {
 }
 function loadLocal() { try { const r = localStorage.getItem(STORE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 
+async function fetchWithTimeout(url, options, ms = 15000) {
+  if (!navigator.onLine) throw new TypeError('Offline');
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { ...(options || {}), signal: ctrl.signal });
+    return res;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function apiGet(params) {
-  const res = await fetch(SCRIPT_URL + '?' + new URLSearchParams(params).toString());
+  const res = await fetchWithTimeout(SCRIPT_URL + '?' + new URLSearchParams(params).toString(), { cache: 'no-store' });
   const data = await res.json();
+  if (isOffline) setOfflineUI(false);
   if (data && data.error) throw new Error(data.error);
   return data;
 }
 async function apiPost(payload) {
-  const res = await fetch(SCRIPT_URL, {
+  const res = await fetchWithTimeout(SCRIPT_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
   const data = await res.json();
+  if (isOffline) setOfflineUI(false);
   if (data && data.error) throw new Error(data.error);
   return data;
 }
@@ -745,7 +855,7 @@ function halfShiftText(emp, customStart, customEnd) {
   return (ht.start != null ? minStr(ht.start) : '-') + ' – ' + (ht.end != null ? minStr(ht.end) : '-');
 }
 
-/* ---------- dd/mm/yyyy date field ---------- */
+/* ---------- dd/mm/yyyy date field (autocomplete=off prevents yesterday cache) ---------- */
 const dmy = s => s ? s.split('-').reverse().join('/') : '';
 function dmyToIso(s) {
   const m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(String(s || '').trim());
@@ -765,10 +875,10 @@ function maskDmy(el) {
 function dateFieldHtml(txtId, pickId, isoVal, maxIso) {
   return `
     <div class="datewrap">
-      <input type="text" id="${txtId}" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${dmy(isoVal)}">
+      <input type="text" id="${txtId}" autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${dmy(isoVal)}">
       <span class="calbtn" title="Pick date">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-        <input type="date" id="${pickId}" value="${isoVal}"${maxIso ? ` max="${maxIso}"` : ''}>
+        <input type="date" id="${pickId}" autocomplete="off" value="${isoVal}"${maxIso ? ` max="${maxIso}"` : ''}>
       </span>
     </div>`;
 }
@@ -787,7 +897,7 @@ function bindDateField(txtId, pickId, onChangeIso, maxIso) {
 /* ---------- Single Pending Badge (Only on Mark Attendance) ---------- */
 function getTodayPendingCount() {
   if (!CFG || !CFG.employees) return 0;
-  const ds = CFG.today || localTodayIso();
+  const ds = localTodayIso();
   let pending = 0;
   CFG.employees.forEach(e => {
     if (e.status !== 'Active') return;
@@ -861,7 +971,7 @@ function queueVaultSave(onFail) {
 }
 
 function openOwnerModal() {
-  if (!CFG) return;
+  if (!CFG || !ensureOnline()) return;
   if (OWNER) { lockOwnerMode(); return; }
   closeSide();
   const body = $('#ownerModalBody');
@@ -895,6 +1005,7 @@ function openOwnerModal() {
 function closeOwnerModal() { $('#ownerModal').classList.remove('open'); }
 
 async function doSetupOwner() {
+  if (!ensureOnline()) return;
   const p1 = $('#ownP1').value, p2 = $('#ownP2').value;
   if (p1.length < 4) return toast('Password must be at least 4 characters.');
   if (p1 !== p2) return toast('Passwords do not match.');
@@ -914,11 +1025,13 @@ async function doSetupOwner() {
     toast('★ Owner Mode Unlocked');
     page = 'manage'; setNavActive('manage'); render();
   } catch (e) {
+    if (isNetworkError(e)) setOfflineUI(true);
     toast('Error: ' + (e.message || e), 5000);
     btn.disabled = false; btn.textContent = 'Set & Enter';
   }
 }
 async function doUnlockOwner() {
+  if (!ensureOnline()) return;
   const pass = $('#ownPass').value;
   if (!pass) return toast('Please enter password.');
   const btn = $('#ownLoginGo'); btn.disabled = true; btn.textContent = 'Verifying...';
@@ -935,12 +1048,13 @@ async function doUnlockOwner() {
     toast('★ Owner Mode Unlocked');
     render();
   } catch (e) {
+    if (isNetworkError(e)) setOfflineUI(true);
     toast(e.message || 'Incorrect Password', 4500);
     btn.disabled = false; btn.textContent = 'Enter';
   }
 }
 
-/* ---------- Navigation, Auto-Current-Date & Instant Boot ---------- */
+/* ---------- Navigation, Bulletproof Current-Date Rollover & Boot ---------- */
 function setNavActive(pg) {
   document.querySelectorAll('.nav').forEach(x => x.classList.toggle('active', x.dataset.page === pg));
 }
@@ -957,37 +1071,64 @@ function applyCfg(data, keepSel) {
   CFG.statuses = (CFG.statuses || ['Present', 'Absent', 'Half Day', 'Paid Leave', 'Week Off', 'Holiday']).filter(s => s !== 'Skip');
   normalizeEmployees();
 
-  if (!keepSel || !userPickedDate || !selDate || selDate > nowIso) {
+  if (!keepSel || !userPickedDate || !selDate || selDate > nowIso || activeDay !== nowIso) {
+    activeDay = nowIso;
     selDate = nowIso;
     userPickedDate = false;
+    window._ym = nowIso.slice(0, 7);
+    calSelDate = nowIso;
+    try { localStorage.setItem(LAST_DAY_KEY, nowIso); } catch (e) {}
   }
   updateDatePills();
   updateAppBadge();
 }
 
 function checkDayRollover() {
-  if (!CFG) return;
   const nowIso = localTodayIso();
-  if (CFG.today !== nowIso) {
-    CFG.today = nowIso;
+  let savedDay = '';
+  try { savedDay = localStorage.getItem(LAST_DAY_KEY) || ''; } catch (e) {}
+  const dayChanged = (activeDay !== nowIso) || (savedDay && savedDay !== nowIso) || (CFG && CFG.today !== nowIso);
+
+  if (dayChanged) {
+    activeDay = nowIso;
+    try { localStorage.setItem(LAST_DAY_KEY, nowIso); } catch (e) {}
     selDate = nowIso;
     userPickedDate = false;
     window._ym = nowIso.slice(0, 7);
     calSelDate = nowIso;
-    updateDatePills();
-    updateAppBadge();
-    saveLocal();
-    render();
-    syncServer(false);
+    if (CFG) {
+      CFG.today = nowIso;
+      updateDatePills();
+      updateAppBadge();
+      saveLocal();
+      render();
+    } else {
+      updateDatePills();
+    }
+    if (navigator.onLine) syncServer(false);
+    return true;
   }
+
+  // Keep Mark Attendance date synced to today unless user explicitly picked another date in this session
+  if (!userPickedDate && selDate !== nowIso) {
+    selDate = nowIso;
+    updateDatePills();
+    if (CFG && page === 'mark') render();
+  }
+  return false;
 }
 
 async function syncServer(force) {
-  if (pendingWrites > 0 && !force) return;
+  if (!navigator.onLine) {
+    setOfflineUI(true);
+    return false;
+  }
+  if (pendingWrites > 0 && !force) return true;
   setSyncing(true);
   try {
     const fresh = await apiGet(force ? { action: 'init', force: '1' } : { action: 'init' });
-    if (pendingWrites > 0 && !force) return;
+    setOfflineUI(false);
+    if (pendingWrites > 0 && !force) return true;
     const had = !!CFG;
     const prevSig = lastCfgSig;
     applyCfg(fresh, had);
@@ -995,16 +1136,49 @@ async function syncServer(force) {
     saveLocal();
     if (!had || force || nextSig !== prevSig) render();
     if (force) toast('Synced with Google Sheet');
+    return true;
   } catch (e) {
+    if (isNetworkError(e)) {
+      setOfflineUI(true);
+      return false;
+    }
     if (!CFG) $('#main').innerHTML = '<div class="card">Error: ' + esc(e.message || e) + '</div>';
     else if (force) toast('Sync failed: ' + (e.message || e), 4500);
+    return false;
   } finally {
     setSyncing(false);
   }
 }
 
+async function retryConnection() {
+  const btn = $('#retryNetBtn');
+  if (!navigator.onLine) {
+    setOfflineUI(true);
+    toast('Internet abhi bhi band hai');
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Checking connection...';
+  checkDayRollover();
+  const ok = await syncServer(true);
+  btn.disabled = false;
+  btn.textContent = 'Retry Connection';
+  if (!ok) toast('Internet connect nahi ho pa raha. Wi-Fi / Data check karein.');
+}
+
 function boot() {
+  // Always start fresh on live today's date
+  const nowIso = localTodayIso();
+  activeDay = nowIso;
+  selDate = nowIso;
+  userPickedDate = false;
+  window._ym = nowIso.slice(0, 7);
+  calSelDate = nowIso;
+  try { localStorage.setItem(LAST_DAY_KEY, nowIso); } catch (e) {}
+
   document.querySelectorAll('.nav').forEach(b => b.onclick = () => {
+    if (!ensureOnline()) return;
+    checkDayRollover();
     const pg = b.dataset.page;
     if (['payroll', 'manage', 'settings'].includes(pg) && !OWNER) { openOwnerModal(); return; }
     page = pg; repEmpId = null;
@@ -1016,19 +1190,47 @@ function boot() {
   $('#stealthOwner').onclick = openOwnerModal;
   $('#ownerExitBtn').onclick = lockOwnerMode;
   $('#ownerModal').onclick = e => { if (e.target.id === 'ownerModal') closeOwnerModal(); };
+  $('#retryNetBtn').onclick = retryConnection;
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') checkDayRollover();
+  // Live online/offline detection
+  window.addEventListener('offline', () => setOfflineUI(true));
+  window.addEventListener('online', () => {
+    checkDayRollover();
+    syncServer(false);
   });
-  window.addEventListener('focus', checkDayRollover);
+
+  // Catch next-day reopen from PWA background, tab switch, BFCache, or midnight crossing
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (!navigator.onLine) { setOfflineUI(true); return; }
+      const rolled = checkDayRollover();
+      if (!rolled && isOffline) syncServer(false);
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (!navigator.onLine) { setOfflineUI(true); return; }
+    checkDayRollover();
+  });
+  window.addEventListener('pageshow', () => {
+    if (!navigator.onLine) { setOfflineUI(true); return; }
+    checkDayRollover();
+  });
+  setInterval(() => {
+    if (!navigator.onLine) { if (!isOffline) setOfflineUI(true); return; }
+    checkDayRollover();
+  }, 30000);
 
   const cached = loadLocal();
   if (cached && cached.rules && cached.employees) {
     applyCfg(cached, false);
     lastCfgSig = JSON.stringify(CFG);
     render();
-    syncServer(false);
+  }
+
+  if (!navigator.onLine) {
+    setOfflineUI(true);
   } else {
+    setOfflineUI(false);
     syncServer(false);
   }
 }
@@ -1064,12 +1266,13 @@ function getCombinedAdvances(ym, includeLegacyVault) {
 }
 
 function submitAdvanceForm(empId, dateStr, amtRaw, noteRaw, onDone) {
+  if (!ensureOnline()) return;
   const date = dmyToIso(dateStr);
   const amount = Number(amtRaw);
   const note = toSentenceCase(noteRaw);
   if (!empId) return toast('Select an employee.');
   if (!date) return toast('Enter a valid date (dd/mm/yyyy).');
-  if (date > CFG.today) return toast('Future date advance is not allowed.');
+  if (date > localTodayIso()) return toast('Future date advance is not allowed.');
   if (!isFinite(amount) || amount <= 0) return toast('Enter a valid advance amount.');
 
   const emp = CFG.employees.find(e => e.id === empId);
@@ -1095,7 +1298,7 @@ function submitAdvanceForm(empId, dateStr, amtRaw, noteRaw, onDone) {
 }
 
 function ownerDeleteAdvance(advId, src) {
-  if (!OWNER) return;
+  if (!OWNER || !ensureOnline()) return;
   if (src === 'vault') {
     const backup = (OWNER.vault._advances || []).slice();
     OWNER.vault._advances = backup.filter(a => a.id !== advId);
@@ -1156,7 +1359,7 @@ function calcEmpMonth(emp, ym, includeDays, includeSalary) {
   const er = empShift(emp);
   const [y, m] = ym.split('-').map(Number);
   const dim = new Date(y, m, 0).getDate();
-  const today = CFG.today || localTodayIso();
+  const today = localTodayIso();
   const divisor = s.basis === '30 Days' ? 30 : dim;
   const frac = s.halfFrac == null ? 0.5 : s.halfFrac;
   const etMult = s.otMult == null ? 1 : s.otMult;
@@ -1268,6 +1471,12 @@ function activeEmps() { return CFG.employees.filter(e => e.status === 'Active');
    ============================================================= */
 function renderMark() {
   const nowIso = localTodayIso();
+  if (activeDay !== nowIso) {
+    activeDay = nowIso;
+    selDate = nowIso;
+    userPickedDate = false;
+    try { localStorage.setItem(LAST_DAY_KEY, nowIso); } catch (e) {}
+  }
   CFG.today = nowIso;
   if (!userPickedDate || !selDate || selDate > nowIso) selDate = nowIso;
   if (markMode !== 'bulk' && markMode !== 'month') markMode = 'bulk';
@@ -1399,6 +1608,7 @@ function renderBulkDaily() {
 }
 
 function saveBulkDaily(ds, holName) {
+  if (!ensureOnline()) return;
   const r = CFG.rules || {};
   const dow = new Date(ds + 'T12:00:00').getDay();
   const offDay = !(r.working || [true,true,true,true,true,true,true])[dow] || !!holName;
@@ -1582,6 +1792,7 @@ function renderBulkMonth() {
 }
 
 function saveBulkMonth(emp, unmarkedDays) {
+  if (!ensureOnline()) return;
   const ci = $('#bmCi').value, co = $('#bmCo').value;
   const r = CFG.rules || {};
   const er = empShift(emp);
@@ -1849,6 +2060,7 @@ function renderAddEmp() {
 }
 
 function doAddNewEmp() {
+  if (!ensureOnline()) return;
   const name = toProperCase($('#aName').value);
   const gender = $('#aGen').value;
   const role = toProperCase($('#aRole').value);
@@ -1951,7 +2163,8 @@ function drawCal() {
   if (!emp || !ym) { $('#calGrid').innerHTML = ''; $('#calBottom').innerHTML = '<div class="card">No employee selected.</div>'; return; }
   const r = calcEmpMonth(emp, ym, true, false);
   const leadBlanks = (r.days[0].dow + 6) % 7;
-  if (!calSelDate || calSelDate.slice(0, 7) !== ym) calSelDate = ym === CFG.today.slice(0, 7) ? CFG.today : r.days[0].date;
+  const nowIso = localTodayIso();
+  if (!calSelDate || calSelDate.slice(0, 7) !== ym) calSelDate = ym === nowIso.slice(0, 7) ? nowIso : r.days[0].date;
 
   let html = '';
   for (let i = 0; i < leadBlanks; i++) html += `<div class="calempty"></div>`;
@@ -1977,7 +2190,7 @@ function drawCal() {
 
 function updateCalFooter(r) {
   const d = r.days.find(x => x.date === calSelDate) || r.days[0];
-  const canMark = d && d.status === 'Not Marked' && d.date <= CFG.today && r.emp.status === 'Active';
+  const canMark = d && d.status === 'Not Marked' && d.date <= localTodayIso() && r.emp.status === 'Active';
   $('#calAction').innerHTML = canMark ? `<button class="primary" id="calJumpBtn" style="padding:8px 14px;font-size:12.5px">Mark Unmarked Days</button>` : '';
   if (canMark) {
     $('#calJumpBtn').onclick = () => {
@@ -2147,7 +2360,7 @@ function renderPayroll() {
 }
 
 function toggleSalaryPaid(empId, ym, netAmount) {
-  if (!OWNER) return;
+  if (!OWNER || !ensureOnline()) return;
   OWNER.vault._paid = OWNER.vault._paid || {};
   OWNER.vault._paid[ym] = OWNER.vault._paid[ym] || {};
   const existing = OWNER.vault._paid[ym][empId];
@@ -2307,7 +2520,7 @@ function renderOwnerManageEmps() {
 }
 
 function doOwnerUpdateEmp() {
-  if (!OWNER || !editEmpId) return;
+  if (!OWNER || !editEmpId || !ensureOnline()) return;
   const name = toProperCase($('#eName').value);
   const gender = $('#eGen').value;
   const role = toProperCase($('#eRole').value);
@@ -2364,7 +2577,7 @@ function doOwnerUpdateEmp() {
 }
 
 function promptDeleteEmp(empId) {
-  if (!OWNER) return;
+  if (!OWNER || !ensureOnline()) return;
   const emp = CFG.employees.find(e => e.id === empId);
   if (!emp) return;
   const attCount = Object.keys(CFG.att[empId] || {}).length;
@@ -2387,6 +2600,7 @@ function promptDeleteEmp(empId) {
     </div>`;
   $('#ownerModal').classList.add('open');
   $('#confirmDelBtn').onclick = () => {
+    if (!ensureOnline()) return;
     const delAtt = $('#delAttChk').checked;
     const backupEmps = CFG.employees.slice();
     const backupAtt = CFG.att[empId];
@@ -2498,6 +2712,7 @@ function renderSettings() {
   document.querySelectorAll('#cWorkDays input').forEach(ch => ch.onchange = () => ch.parentElement.classList.toggle('on', ch.checked));
   $('#saveSetBtn').onclick = doSaveSettings;
   $('#addHolBtn').onclick = () => {
+    if (!ensureOnline()) return;
     const date = dmyToIso($('#hDate').value), name = toProperCase($('#hName').value), repeat = $('#hRep').value === 'Yes';
     if (!date || !name) return toast('Enter valid date and holiday name.');
     const hol = { date, name, repeat };
@@ -2511,6 +2726,7 @@ function renderSettings() {
     );
   };
   document.querySelectorAll('[data-delhol]').forEach(b => b.onclick = () => {
+    if (!ensureOnline()) return;
     const idx = +b.dataset.delhol;
     const h = CFG.holidays[idx]; if (!h) return;
     const backup = CFG.holidays.slice();
@@ -2527,6 +2743,7 @@ function renderSettings() {
 }
 
 function doSaveSettings() {
+  if (!ensureOnline()) return;
   const days = [...document.querySelectorAll('#cWorkDays input:checked')].map(i => i.value);
   const workingStr = days.join(',');
   const prevRules = JSON.parse(JSON.stringify(CFG.rules));
@@ -2566,6 +2783,7 @@ function doSaveSettings() {
 }
 
 async function doChangePassword() {
+  if (!ensureOnline()) return;
   const p1 = $('#np1').value, p2 = $('#np2').value;
   if (p1.length < 4) return toast('Minimum 4 characters required.');
   if (p1 !== p2) return toast('Passwords do not match.');
@@ -2581,6 +2799,7 @@ async function doChangePassword() {
     $('#np1').value = ''; $('#np2').value = '';
     toast('Owner Password Updated');
   } catch (e) {
+    if (isNetworkError(e)) setOfflineUI(true);
     toast('Error: ' + (e.message || e), 5000);
   } finally {
     btn.disabled = false; btn.textContent = 'Update Owner Password';
