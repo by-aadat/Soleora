@@ -522,7 +522,7 @@ body.owner-mode .toast{background:#0f172a;border:1px solid #f59e0b;color:#fde68a
     </div>
     <span class="offstatus"><i></i> OFFLINE</span>
     <h3>No Internet Connection</h3>
-    <p>Internet connected nahi hai. Nettwear Attendance chalane ke liye apna Wi-Fi ya Mobile Data on karein aur dobara try karein.</p>
+    <p>You are currently offline. Please check your Wi-Fi or mobile data connection and try again.</p>
     <button class="offbtn" id="retryNetBtn">Retry Connection</button>
   </div>
 </div>
@@ -750,7 +750,7 @@ function enqueueWrite(taskFn, onError) {
     .catch(err => {
       if (isNetworkError(err)) {
         setOfflineUI(true);
-        toast('Offline: Data save nahi hua', 4000);
+        toast('Offline: Changes could not be saved.', 4000);
       } else {
         toast('Sync failed: ' + (err.message || err), 4500);
       }
@@ -1154,7 +1154,7 @@ async function retryConnection() {
   const btn = $('#retryNetBtn');
   if (!navigator.onLine) {
     setOfflineUI(true);
-    toast('Internet abhi bhi band hai');
+    toast('Still offline. Please check your internet connection.');
     return;
   }
   btn.disabled = true;
@@ -1163,7 +1163,7 @@ async function retryConnection() {
   const ok = await syncServer(true);
   btn.disabled = false;
   btn.textContent = 'Retry Connection';
-  if (!ok) toast('Internet connect nahi ho pa raha. Wi-Fi / Data check karein.');
+  if (!ok) toast('Unable to connect. Please check your Wi-Fi or mobile data.');
 }
 
 function boot() {
